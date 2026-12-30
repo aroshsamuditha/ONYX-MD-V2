@@ -236,3 +236,54 @@ test('every hub opens with 1 to 10 buttons', async () => {
     assert.ok(b && b.length >= 1 && b.length <= 10, `${h} ${texts(out)}`); assert.ok(b.every((x) => x.text.length <= 25), h);
   }
 });
+const { local, nextTime, parseClock } = await import('../lib/clock.js');
+const { startSchedules } = await import('../lib/schedule.js');
+const { isSport, lastSlot } = await import('../lib/news.js');
+const { parseMcq } = await import('../lib/mcq.js');
+const SL = (s) => Date.parse(`${s}+05:30`);
+test('clock: times are read and counted in Sri Lanka time', () => {
+  assert.deepEqual(parseClock('8am hello there'), { h: 8, m: 0, rest: 'hello there' }); assert.deepEqual(parseClock('12:30 am x'), { h: 0, m: 30, rest: 'x' }); assert.equal(parseClock('12pm x').h, 12); assert.equal(parseClock('18.45').h, 18);
+  for (const bad of ['8 hello', '25:00 x', '13pm x', '8:75 x', 'hello', '8amx']) assert.equal(parseClock(bad), null, bad);
+  const now = SL('2026-12-30T22:15:00'); assert.equal(nextTime(8, 0, null, now), SL('2026-12-31T08:00:00')); assert.equal(nextTime(23, 0, null, now), SL('2026-12-30T23:00:00'));
+  assert.equal(nextTime(8, 0, [1], now), SL('2027-01-04T08:00:00')); assert.equal(local(SL('2026-12-30T00:10:00')).day, 3); assert.equal(nextTime(22, 15, [3], now), SL('2027-01-06T22:15:00'));
+});
+test('schedule: buttons save it, it is sent once per day, late ones are skipped, delete works', async () => {
+  const t = setup(); assert.match(texts(await t.say('.schedule 8am x')), /admins/);
+  let b = buttons(await t.say('.schedule 8am සුබ උදෑසනක්', { from: ADMIN })); await tap(t, b[1].id, ADMIN); const [s] = t.db.data.schedules; assert.equal(s.repeat, 'daily');
+  t.state.status = 'open'; t.state.sock = t.sock; const run = startSchedules({ db: t.db, state: t.state, gap: 0 }); t.sent.length = 0; const at = s.at;
+  await run(at - 1000); assert.equal(t.sent.length, 0); await run(at + 1000); await run(at + 2000); assert.equal(t.sent.length, 1); assert.equal(t.sent[0].text, 'සුබ උදෑසනක්'); assert.equal(s.at, at + 864e5);
+  await run(s.at + 3 * 3600_000); assert.equal(t.sent.length, 1, 'three hours late is skipped');
+  t.state.cooldowns.clear(); b = buttons(await t.say('.schedule', { from: ADMIN })); await tap(t, b[0].id, USER); assert.equal(t.db.data.schedules.length, 1); await tap(t, b[0].id, ADMIN); assert.equal(t.db.data.schedules.length, 0);
+});
+test('news filter: sports, night quiet and digest', async () => {
+  assert.ok(isSport({ title: 'ශ්‍රී ලංකා ක්‍රිකට් කණ්ඩායම', text: '' })); assert.ok(isSport({ title: 'No Pathum for New Zealand T20Is?', text: '' })); assert.ok(!isSport({ title: 'හිස් ගෑස් ලොරියක් පෙරළෙයි', text: '' })); assert.ok(!isSport({ title: 'Bus fares transported', text: '' }));
+  assert.equal(lastSlot(SL('2026-12-30T06:59:00')), SL('2026-12-29T19:00:00')); assert.equal(lastSlot(SL('2026-12-30T19:00:00')), SL('2026-12-30T19:00:00'));
+  const t = setup(); let now = SL('2026-12-30T15:00:00'); const item = (n, title) => ({ title, link: `https://n.lk/${n}`, text: '', image: null, at: now, source: 'S', sourceId: 's' }); let feed = [item(0, 'old')];
+  t.state.status = 'open'; t.state.sock = t.sock; newsStore(t.db).chats = { 'a@g.us': { lang: 'si', topic: 'sports' }, 'b@g.us': { lang: 'si', when: 'digest', sentAt: now }, 'c@g.us': { lang: 'si', when: 'quiet' } };
+  const run = startNews({ db: t.db, state: t.state, get: async () => feed, gap: 0, clock: () => now }); await run();
+  feed = [item(1, 'cricket win'), item(2, 'gas lorry'), ...feed]; await run(); const to = (id) => t.sent.filter((x) => x.to === id);
+  assert.equal(to('a@g.us').length, 1); assert.equal(to('b@g.us').length, 0); assert.equal(to('c@g.us').length, 2);
+  now = SL('2026-12-30T19:01:00'); await run(); await run(); assert.equal(to('b@g.us').length, 1); assert.match(to('b@g.us')[0].text, /cricket win[\s\S]*gas lorry/);
+  now = SL('2026-12-30T23:00:00'); feed = [item(3, 'night story'), ...feed]; await run(); assert.equal(to('c@g.us').length, 2); now = SL('2026-12-31T06:01:00'); await run(); assert.equal(to('c@g.us').length, 3); assert.match(to('c@g.us')[2].text, /night story/);
+});
+test('news settings need an admin', async () => {
+  const t = setup(); newsStore(t.db).chats[GROUP] = { lang: 'si' }; await t.say('.newsset sports'); assert.equal(newsStore(t.db).chats[GROUP].topic, undefined);
+  await t.say('.newsset sports', { from: ADMIN }); assert.equal(newsStore(t.db).chats[GROUP].topic, 'sports');
+});
+test('mcq: broken AI replies are dropped and the right answer follows the mixing', () => {
+  const good = { q: 'Q', options: ['a', 'b', 'c', 'd'], answer: 2, why: 'w' };
+  for (let i = 0; i < 20; i += 1) { const [x] = parseMcq(JSON.stringify([good]), 5); assert.equal(x.options[x.answer], 'c'); }
+  assert.equal(parseMcq(JSON.stringify([good, { ...good, answer: 4 }, { ...good, options: ['a', 'a', 'b', 'c'] }, { q: 'x' }]), 5).length, 1); assert.deepEqual(parseMcq('sorry', 5), []); assert.equal(parseMcq('```json\n' + JSON.stringify([good]) + '\n```', 5).length, 1);
+});
+test('study quiz in a group: anyone can answer, one try each, first correct moves on', async (tt) => {
+  const { config } = await import('../lib/config.js'); config.geminiKey = 'test'; const real = globalThis.fetch; let sentBody;
+  globalThis.fetch = async (u, o) => { sentBody = JSON.parse(o.body); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify([1, 2].map((i) => ({ q: `Q${i}`, options: ['w', 'x', 'y', 'RIGHT'], answer: 3, why: 'because' }))) }] } }] })); };
+  tt.after(() => { globalThis.fetch = real; config.geminiKey = ''; });
+  const t = setup(); const b = buttons(await t.say(`.study ${'ලොකු සටහනක් '.repeat(12)}`, { from: USER })); t.sent.length = 0; await tap(t, b[0].id, USER);
+  assert.equal(sentBody.generationConfig.responseMimeType, 'application/json');
+  const game = t.state.games.get(GROUP); const q1 = buttons(t.sent); const wrong = (game.list[0].answer + 1) % 4;
+  await tap(t, q1[wrong].id, USER); await tap(t, q1[game.list[0].answer].id, USER); assert.equal(game.i, 0, 'second try does not count');
+  t.sent.length = 0; await tap(t, q1[game.list[0].answer].id, '333@lid'); assert.equal(game.i, 1); const q2 = buttons(t.sent);
+  await tap(t, q1[0].id, ADMIN); assert.equal(game.i, 1, 'old question is closed');
+  t.sent.length = 0; await tap(t, q2[game.list[1].answer].id, '333@lid'); assert.match(texts(t.sent), /2\/2/); assert.equal(t.state.games.has(GROUP), false);
+});
