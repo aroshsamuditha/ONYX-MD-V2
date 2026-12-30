@@ -19,11 +19,11 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 | | |
 |---|---|
 | 🔥 Main | `menu`, `alive` |
-| 🤖 AI | `ai` (photo, voice, PDF, chatbot, chat සාරාංශ), `imagine` |
+| 🤖 AI | `ai` (photo, voice, PDF, chatbot, chat සාරාංශ), `study` (PDF / photo / note එකකින් MCQ quiz, ගණන් විසඳන්න, photo → text), `imagine` |
 | 📥 Download | `song`, `video`, `dl` (TikTok, Facebook, Instagram, Pinterest, X, Google Drive, YouTube), `apk` |
 | 🔄 Convert | `sticker`, `convert` (photo, MP3, voice), `tts`, `tr`, `qr`, `logo` |
-| 🔍 Search | `news` (auto news on/off), `movie` (movie, TV), `wiki`, `weather`, `currency`, `define` |
-| 👥 Group | `group` (open/close, link, welcome), `protect` (links, නරක වචන, spam), `member` (kick, warn, admin), `tag`, `poll`, `note` |
+| 🔍 Search | `news` (auto news on/off, ක්‍රීඩා විතරක්, උදේ හවස විතරක්), `movie` (movie, TV), `wiki`, `weather`, `currency`, `define` |
+| 👥 Group | `group` (open/close, link, welcome), `protect` (links, නරක වචන, spam), `member` (kick, warn, admin), `tag`, `poll`, `note`, `schedule` (වෙලාවට ඉබේ messages) |
 | 🎮 Games | `game` (XO, quiz, guess, truth, dare) |
 | 🧰 Tools | `tools` (AFK, password, link), `calc`, `remind` |
 | 👑 Owner | `settings` (mode, auto replies, backup, restart) |
