@@ -31,7 +31,7 @@ cmd({ name: 'newson', alias: ['autonews'], react: '📰', category: 'group', coo
   // Everything already out counts as seen, unless other chats are still waiting for those stories.
   if (!Object.values(newsStore(c.db).chats).some((x) => x.lang === lang)) takeNew(c.db, items);
   await sendNews(c.sock, id, items[0]);
-  newsStore(c.db).chats[id] = { lang, on: Date.now() }; c.db.save();
+  newsStore(c.db).chats[id] = { ...newsStore(c.db).chats[id], lang, on: Date.now() }; c.db.save();
   return c.reply(`✅ *Auto news on* (${lang === 'si' ? 'සිංහල' : 'English'})\n\nඅලුත් news එකක් ආපු ගමන් මේ ${label} එනවා.\n🗞️ ${names(lang)}\n\nනවත්තන්න: *${c.config.prefix}news*`);
 });
 async function off(c) {
@@ -43,4 +43,19 @@ cmd({ name: 'newsoff', react: '🛑', category: 'group', desc: 'Auto news නව
 cmd({ name: 'newscheck', alias: ['newsstatus'], category: 'group', desc: 'Auto news on ද කියලා බලන්න' }, (c) => {
   const x = newsStore(c.db).chats[c.chat];
   return c.reply(x ? `📰 Auto news: *on* (${x.lang === 'si' ? 'සිංහල' : 'English'})\n🗞️ ${names(x.lang)}` : `📰 Auto news: *off*\n${c.config.prefix}newson`);
+});
+
+const TOPIC = { all: '📰 ඔක්කොම', sports: '🏏 ක්‍රීඩා විතරක්', nosports: '🚫🏏 ක්‍රීඩා නැතුව' };
+const WHEN = { now: '⚡ ආපු ගමන්', quiet: '🌙 රෑ 10-උදේ 6 නවත්තන්න', digest: '🕖 උදේ 7 සහ හවස 7' };
+cmd({ name: 'newsset', category: 'group', desc: 'Auto news වල මාතෘකාව සහ වෙලාව', usage: 'newsset sports | newsset digest' }, async (c) => {
+  const { id } = await target(c); const chat = newsStore(c.db).chats[id];
+  if (!chat) throw new UserError(`මුලින්ම auto news on කරන්න: ${c.config.prefix}news`);
+  const v = c.args[0]; const chosen = `${TOPIC[chat.topic || 'all']}\n${WHEN[chat.when || 'now']}`;
+  if (Object.hasOwn(TOPIC, v || '')) chat.topic = v;
+  else if (Object.hasOwn(WHEN, v || '')) { chat.when = v; chat.sentAt = Date.now(); if (v === 'now') chat.queue = []; } else {
+    const { askButtons } = await import('../lib/buttons.js');
+    return askButtons(c, { body: `⚙️ *Auto news settings*\n\nදැන්:\n${chosen}`, choices: Object.entries({ ...TOPIC, ...WHEN }).filter(([k]) => k !== (chat.topic || 'all') && k !== (chat.when || 'now')).map(([k, text]) => ({ text, run: (x) => x.run('newsset', k) })) });
+  }
+  c.db.save();
+  return c.reply(`✅ *Auto news*\n${TOPIC[chat.topic || 'all']}\n${WHEN[chat.when || 'now']}`);
 });

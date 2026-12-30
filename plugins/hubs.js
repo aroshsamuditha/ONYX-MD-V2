@@ -12,7 +12,7 @@ hide(
   'aireset', 'transcribe', 'summary', 'chatbot', // .ai
   'tt', 'ttmp3', 'fb', 'insta', 'pin', 'x', 'gdrive', 'yts', // .dl
   'take', 'toimg', 'tomp3', 'tovoice', // .convert
-  'latestnews', 'newson', 'newsoff', 'newscheck', // .news
+  'latestnews', 'newson', 'newsoff', 'newscheck', 'newsset', // .news
   'film', 'tv', // .movie
   'mute', 'unmute', 'grouplink', 'revoke', 'ginfo', 'admins', 'warnings', 'welcome', 'goodbye', 'updates', 'setname', 'setdesc', 'add', 'leave', // .group
   'antilink', 'antibad', 'antispam', // .protect
@@ -29,7 +29,7 @@ cmd({ name: 'news', react: '📰', category: 'search', desc: 'අලුත්ම
   const auto = newsStore(c.db).chats[c.chat];
   return askButtons(c, { body: `📰 *ONYX News*\n\nAuto news: *${mark(auto)}*${auto ? ` (${auto.lang === 'en' ? 'English' : 'සිංහල'})` : ''}\n_Auto news on කළාම අලුත් news ඉබේම එනවා._`, choices: [
     go('📰 අලුත්ම news', 'latestnews'), go('🌍 English news', 'latestnews', 'en'),
-    ...(auto ? [go('🔕 Auto news off', 'newsoff')] : [go('🔔 Auto news on', 'newson'), go('🔔 Auto on (English)', 'newson', 'en')]),
+    ...(auto ? [go('⚙️ මාතෘකාව / වෙලාව', 'newsset'), go('🔕 Auto news off', 'newsoff')] : [go('🔔 Auto news on', 'newson'), go('🔔 Auto on (English)', 'newson', 'en')]),
   ] });
 });
 

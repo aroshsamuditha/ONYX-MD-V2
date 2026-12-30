@@ -9,6 +9,7 @@ function aiButtons(c) {
   const on = Boolean(c.db.data.chatbot[c.chat]);
   return askButtons(c, { body: `🤖 *ONYX AI*\n\nප්‍රශ්නයක් අහන්න: *${c.config.prefix}ai ලංකාවේ උසම කන්ද?*\nPhoto, voice, PDF එකකට reply කරලා *${c.config.prefix}ai* ගැහුවත් හරි.\n\nChatbot: *${on ? 'on ✅' : 'off ❌'}*`, choices: [
     on ? { text: '🔕 Chatbot off', run: (x) => x.run('chatbot', 'off') } : { text: '💬 Chatbot on', run: (x) => x.run('chatbot', 'on') },
+    { text: '🎓 පාඩම් / quiz', run: (x) => x.run('study') },
     { text: '🧹 අලුත් කතාවක්', run: (x) => x.run('aireset') },
     ...(c.isGroup ? [{ text: '📋 Chat සාරාංශය', run: (x) => x.run('summary', '80') }] : []),
   ] });
