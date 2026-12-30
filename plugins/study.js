@@ -59,11 +59,11 @@ cmd({ name: 'study', alias: ['mcq', 'padam'], react: '🎓', category: 'ai', coo
   let cached;
   const media = async () => (cached ??= src ? { buffer: await src.download(15), mime: src.mime || 'image/jpeg' } : undefined);
   const topic = !src && note.length < 80;
-  const material = async () => ({ text: topic ? `Topic (use well-established school knowledge): ${note}` : note, media: await media() });
+  const material = async () => ({ text: note, topic, media: await media() });
   const tell = (prompt, title, options = {}) => async (x) => { const m = await media(); return x.reply(`${title}\n\n${await heavy(() => ask(m ? prompt + (note ? `\n\n${note}` : '') : `${prompt}\n\n${note.slice(0, 15000)}`, { media: m, ...options }))}`); };
   return askButtons(c, { body: `🎓 *${src ? (src.media === 'image' ? 'Photo එකෙන්' : 'PDF එකෙන්') : topic ? note : 'Note එකෙන්'}*\n\nමොකද කරන්නේ?`, choices: [
     { text: '📝 MCQ ප්‍රශ්න 5', run: (x) => start(x, material, 5) }, { text: '📝 MCQ ප්‍රශ්න 10', run: (x) => start(x, material, 10) },
-    { text: '📖 කෙටි සටහනක්', run: tell('මේකෙන් විභාගෙට ඕන කරුණු ටික සිංහලෙන් කෙටි සටහනක් කරන්න.', '📖 *කෙටි සටහන*') },
+    { text: '📖 කෙටි සටහනක්', run: tell(topic ? 'මේ මාතෘකාව ගැන O/L, A/L විභාගෙට ඕන වැදගත්ම කරුණු ටික සිංහලෙන් කෙටි සටහනක් කරන්න.' : 'මේකෙන් විභාගෙට ඕන කරුණු ටික සිංහලෙන් කෙටි සටහනක් කරන්න.', '📖 *කෙටි සටහන*') },
     ...(topic ? [] : [{ text: '🧮 විසඳන්න', run: tell('මේකේ තියෙන ගණන / ප්‍රශ්නය පියවරෙන් පියවර සිංහලෙන් විසඳන්න. අන්තිමට උත්තරය වෙනම ලියලා, ඒක ආයෙ check කරන්න. අකුරු පැහැදිලි නැත්නම් ඒක කියන්න.', '🧮 *විසඳුම*', { think: 'medium', patience: 25_000 }) }]),
     ...(src ? [{ text: '🔤 Photo/PDF → text', run: tell('Copy out all the text you can see, exactly as written, in its own language. Mark unreadable words as [?]. Output only the text.', '🔤') }] : []),
   ] });
