@@ -189,6 +189,11 @@ test('mini bots: only for the number that asks, private at first, quiet near the
   t.state.minis = new Minis({ main: t.state, root, jobs: false, pairMs: 30, start: async (o) => { await o.onCode('ABCDEFGH'); } });
   await assert.rejects(t.state.minis.link('94771234567', () => {}), /වෙලාව/); assert.equal(fs.existsSync(path.join(root, '94771234567')), false); assert.equal(t.state.minis.list.size, 0);
 });
+test('cooldown: a wrong try does not block the next one, and a long wait is said in words', async () => {
+  const t = setup(); await t.say('.imagine'); const k = [...t.state.cooldowns.keys()].find((x) => x.endsWith(':imagine')); assert.ok(t.state.cooldowns.get(k) - Date.now() <= 2000);
+  t.state.cooldowns.set(k, Date.now() + 20000); const a = await t.say('.imagine cat'); assert.match(texts(a), /තත්පර 20කින්/);
+  const b = await t.say('.imagine cat'); assert.equal(texts(b), ''); assert.equal(b[0].react.text, '⏳');
+});
 test('changing the main login keeps the mini bots', () => {
   const d = path.join(dir, 'auth2'); prepareAuth(d, encodeSession('{"a":1}')); fs.mkdirSync(path.join(d, 'minis/94770000000'), { recursive: true });
   prepareAuth(d, encodeSession('{"a":2}')); assert.ok(fs.existsSync(path.join(d, 'minis/94770000000')));
