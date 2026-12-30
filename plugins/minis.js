@@ -21,7 +21,7 @@ async function connect(c) {
     .catch((e) => console.error('[mini hello]', e.message));
 }
 
-cmd({ name: 'connect', alias: ['minibot', 'getbot'], host: true, react: '🔗', category: 'main', cooldown: 20, desc: 'ඔයාගේ number එකත් mini bot කෙනෙක් කරගන්න (inbox එකේ)', usage: 'connect 94771234567' }, (c) => {
+cmd({ name: 'connect', alias: ['minibot', 'getbot'], host: true, react: '🔗', category: 'main', cooldown: 5, desc: 'ඔයාගේ number එකත් mini bot කෙනෙක් කරගන්න (inbox එකේ)', usage: 'connect 94771234567' }, (c) => {
   minisOf(c);
   if (!isOn(c)) throw new UserError('Mini bots දැන් off.');
   if (c.isGroup) throw new UserError('මේක මගේ inbox එකට ඇවිත් ගහන්න. Code එක අනිත් අයට පේන්න හොඳ නෑ.');
