@@ -22,7 +22,7 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 | 📥 Download | `song`, `video`, `tt`, `ttmp3`, `fb`, `insta`, `pin`, `x`, `gdrive`, `apk` |
 | 🔄 Convert | `sticker`, `take`, `toimg`, `tomp3`, `tovoice`, `tts`, `tr`, `qr`, `logo` |
 | 🔍 Search | `news`, `wiki`, `weather`, `currency`, `define`, `movie`, `tv`, `yts` |
-| 👥 Group | `kick`, `add`, `promote`, `mute`, `tagall`, `hidetag`, `poll`, `warn`, `save`/`note`, `antilink`, `antibad`, `antispam`, `welcome` |
+| 👥 Group | `kick`, `add`, `promote`, `mute`, `tagall`, `hidetag`, `poll`, `warn`, `save`/`note`, `antilink`, `antibad`, `antispam`, `welcome`, `newson` / `newsoff` (auto news) |
 | 🎮 Games | `ttt`, `quiz`, `guess`, `truth`, `dare`, `top`, `hack` |
 | 🧰 Tools | `remind`, `afk`, `calc`, `short`, `password` |
 | 👑 Owner | `mode`, `ban`, `block`, `broadcast`, `setreply`, `backup`, `restart` |

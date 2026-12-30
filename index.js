@@ -5,6 +5,7 @@ import { loadPlugins } from './lib/commands.js';
 import { Db } from './lib/db.js';
 import { createState } from './lib/state.js';
 import { prepareAuth, startClient } from './lib/client.js';
+import { startNews } from './lib/news.js';
 import { startReminders } from './lib/reminders.js';
 
 if (!config.owners.length) console.warn('⚠️ OWNER_NUM නෑ. Owner commands වැඩ කරන්නේ bot එකේම number එකෙන් විතරයි.');
@@ -26,4 +27,5 @@ try { prepareAuth(); } catch (e) {
   process.exit(1);
 }
 startReminders({ db, state });
+startNews({ db, state });
 await startClient({ db, state });
