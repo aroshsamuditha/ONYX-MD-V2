@@ -1,0 +1,93 @@
+{
+  "hi": {
+    "text": "*😙 හායි හායි කොහොමද...*",
+    "react": "👋",
+    "sticker": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/sticker/06.webp",
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_Hello.mp3"
+  },
+  "mk": {
+    "text": "*ඉදගෙන පොල් ගානව බං 😪*",
+    "react": "😪",
+    "sticker": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/sticker/04.webp",
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_Mk.mp3"
+  },
+  "kohomada": {
+    "text": "*හොඳයි.. ඔයාට කොහොමද?*",
+    "react": "😊",
+    "sticker": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/sticker/05.webp"
+  },
+  "gm": {
+    "text": "*සුබ උදෑසනක් වේවා 😌🩷*",
+    "react": "🌅",
+    "sticker": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/sticker/06.webp",
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_Gm.mp3"
+  },
+  "gn": {
+    "text": "*සුබ රාත්‍රියක් වේවා 😌👻*",
+    "react": "🌙",
+    "sticker": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/sticker/06.webp",
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_Gn.mp3"
+  },
+  "love": {
+    "text": "*මොකෝ මොකෝ*",
+    "react": "❤️",
+    "sticker": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/sticker/03.webp",
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_I%20love%20you.mp3"
+  },
+  "arosh": {
+    "text": "*ඇයි ඔයා මොකටද එයාව හොයන්නෙ 😌*",
+    "react": "😌",
+    "sticker": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/sticker/alive%20msg.webp"
+  },
+  "manika": {
+    "text": "*ඒ කවුද ඒ 😪*",
+    "react": "🤔",
+    "sticker": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/sticker/09.webp"
+  },
+  "hm": {
+    "text": "*හ්ම්*",
+    "react": "🤨",
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_hmm.mp3"
+  },
+  "hmm": {
+    "text": "*හම්ම්ම්ම්ම්ම්ම්ම්ම්ම් 👻*",
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_hmm.mp3"
+  },
+  ".logo": {
+    "text": "*🔠 TEXT LOGO MAKER 🖼🪄*\n\n.Ice <text>\n.snow <text>\n.metallic <text>\n.impressive <text>\n.matrix <text>\n.light <text>\n.neon <text>\n.devil <text>\n.purple <text>\n.thunder <text>\n.Leaves <text>\n.1917 <text>\n.arena <text>\n.hacker <text>\n.sand <text>\n.blackpink <text>\n.glitch <text>\n.fire <text>\n.sketch <text>\n.glossy <text>\n.shadow <text>\n.3d <text>\n.chrome <text>\n.graffiti <text>\n\n> *🌀ONYX MD🔥V2 BY AROSH*"
+  },
+  "ha": {
+    "text": "*මොනාද හා 😌*",
+    "react": "😏"
+  },
+  "umma": {
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_Umma.mp3"
+  },
+  "ummma": {
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_Umma.mp3"
+  },
+  "i love you": {
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_I%20love%20you.mp3"
+  },
+  "good morning": {
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_Gm.mp3"
+  },
+  "epa wela": {
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_Epa%20wela.mp3"
+  },
+  "epa wenawa": {
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_Epa%20wela.mp3"
+  },
+  "bye": {
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_Bye.mp3"
+  },
+  "balaganin": {
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_Balaganin.mp3"
+  },
+  "baba eka": {
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_Baba%20eka.mp3"
+  },
+  "adarei": {
+    "voice": "https://github.com/aroshsamuditha/ONYX-MEDIA/raw/refs/heads/main/audio/VoiceClip_Adarei.mp3"
+  }
+}
