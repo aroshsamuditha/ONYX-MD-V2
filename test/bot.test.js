@@ -299,3 +299,12 @@ test('gemini: moves on when a model is busy, silent or missing, and stops at onc
   r = run({ a: 403 }); await assert.rejects(r.p, { status: 403 }); assert.equal(r.calls.length, 1);
   assert.equal(buildBody([], {}, 'gemini-3.8-flash').generationConfig.thinkingConfig.thinkingLevel, 'low'); assert.equal(buildBody([], {}, 'gemini-2.5-flash').generationConfig.thinkingConfig, undefined); assert.equal(buildBody([], { json: true }, 'gemini-3.8-flash').generationConfig.responseMimeType, 'application/json');
 });
+test('mcq: a topic uses general knowledge, a note uses only the note, and missing questions are asked again', async (tt) => {
+  const { config } = await import('../lib/config.js'); const { makeMcq } = await import('../lib/mcq.js'); const real = globalThis.fetch; config.geminiKey = 'k'; tt.after(() => { globalThis.fetch = real; config.geminiKey = ''; });
+  const bodies = []; let plan; const q = (i) => ({ q: `Q${i}`, options: ['a', 'b', 'c', 'd'], answer: 1, why: '' });
+  globalThis.fetch = async (u, o) => { bodies.push(JSON.parse(o.body)); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(plan.shift() ?? []) }] } }] })); };
+  plan = [[q(1)], [q(1), q(2), q(3), q(4), q(5)]]; const list = await makeMcq({ text: 'රසායන විද්‍යාව', topic: true }, 5); assert.deepEqual(list.map((x) => x.q), ['Q1', 'Q2', 'Q3', 'Q4']);
+  assert.match(bodies[0].systemInstruction.parts[0].text, /syllabus/); assert.doesNotMatch(bodies[0].systemInstruction.parts[0].text, /only facts found/); assert.match(bodies[1].contents[0].parts[0].text, /exactly 4[\s\S]*Q1/); assert.equal(bodies[0].generationConfig.responseSchema.type, 'ARRAY');
+  bodies.length = 0; plan = [[q(1), q(2)]]; await makeMcq({ text: 'long note' }, 2); assert.equal(bodies.length, 1); assert.match(bodies[0].systemInstruction.parts[0].text, /only facts found/);
+  plan = []; await assert.rejects(makeMcq({ text: 'x', topic: true }, 5), /මාතෘකාවෙන්/);
+});
