@@ -41,6 +41,7 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 | `AUTO_READ_STATUS`, `AUTO_REPLY`, `AUTO_REACT`, `AUTO_STICKER`, `AUTO_VOICE` | `true` / `false` |
 | `GEMINI_API_KEY` | [Free key](https://aistudio.google.com/apikey). AI commands වලට ඕන |
 | `GEMINI_MODEL` | Default `gemini-3.8-flash` |
+| `GEMINI_FALLBACKS` | ප්‍රධාන model එක busy / හෙමින් නම් පාවිච්චි කරන ඒවා. Default `gemini-3.5-flash-lite,gemini-3.6-flash` |
 | `POLLINATIONS_API_KEY` | Optional. `imagine` එකට |
 | `OMDB_API_KEY` | Optional. `movie` එකට ([free](https://www.omdbapi.com/apikey.aspx)) |
 | `YTDLP_COOKIES` | Optional. YouTube block වුණොත් cookies file එකේ path එක |
