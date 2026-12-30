@@ -287,3 +287,15 @@ test('study quiz in a group: anyone can answer, one try each, first correct move
   await tap(t, q1[0].id, ADMIN); assert.equal(game.i, 1, 'old question is closed');
   t.sent.length = 0; await tap(t, q2[game.list[1].answer].id, '333@lid'); assert.match(texts(t.sent), /2\/2/); assert.equal(t.state.games.has(GROUP), false);
 });
+test('gemini: moves on when a model is busy, silent or missing, and stops at once for a wrong key', async () => {
+  const { race, buildBody } = await import('../lib/gemini.js'); const err = (status) => Object.assign(new Error('x'), { status }); const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const run = (plan, o = {}) => { const calls = []; return { calls, p: race(['a', 'b', 'c'], async (m) => { calls.push(m); const step = plan[m]; const s = Array.isArray(step) ? step.shift() : step; if (typeof s === 'function') return s(); if (typeof s === 'number') throw err(s); return `${m}!`; }, { patience: 30, pause: 1, ...o }) }; };
+  let r = run({ a: 503 }); assert.equal(await r.p, 'b!'); assert.deepEqual(r.calls, ['a', 'b']);
+  r = run({ a: async () => { await wait(300); return 'slow'; } }); const t0 = Date.now(); assert.equal(await r.p, 'b!'); assert.ok(Date.now() - t0 < 200, 'does not wait for the slow model');
+  r = run({ a: async () => { await wait(60); return 'a late'; }, b: async () => { await wait(500); return 'b'; }, c: 503 }); assert.equal(await r.p, 'a late', 'the first good answer wins');
+  r = run({ a: [503], b: 503, c: 404 }); assert.equal(await r.p, 'a!'); assert.deepEqual(r.calls, ['a', 'b', 'c', 'a']);
+  r = run({ a: 503, b: 503, c: 503 }); await assert.rejects(r.p, { status: 503 }); assert.equal(r.calls.length, 6);
+  r = run({ a: 429, b: 429, c: 404 }); await assert.rejects(r.p, { status: 429 }); assert.equal(r.calls.length, 3);
+  r = run({ a: 403 }); await assert.rejects(r.p, { status: 403 }); assert.equal(r.calls.length, 1);
+  assert.equal(buildBody([], {}, 'gemini-3.8-flash').generationConfig.thinkingConfig.thinkingLevel, 'low'); assert.equal(buildBody([], {}, 'gemini-2.5-flash').generationConfig.thinkingConfig, undefined); assert.equal(buildBody([], { json: true }, 'gemini-3.8-flash').generationConfig.responseMimeType, 'application/json');
+});
