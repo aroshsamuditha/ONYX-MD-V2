@@ -1,5 +1,6 @@
 import { cmd } from '../lib/commands.js';
-import { UserError, getJson, getText } from '../lib/util.js';
+import { plain } from '../lib/news.js';
+import { UserError, getJson } from '../lib/util.js';
 import { search } from '../lib/ytdlp.js';
 
 const need = (c, text) => { if (!c.q) throw new UserError(text); return encodeURIComponent(c.q); };
@@ -9,20 +10,6 @@ cmd({ name: 'yts', alias: ['ytsearch'], react: '🔎', category: 'search', coold
   const videos = await search(c.q);
   if (!videos.length) throw new UserError('මුකුත් හම්බවුණේ නෑ.');
   return c.reply(`🔎 *${c.q}*\n\n${videos.map((v, i) => `*${i + 1}. ${v.title}*\n⏰ ${v.timestamp || 'LIVE'}  •  👁 ${v.views.toLocaleString('en')}\n${v.url}`).join('\n\n')}`);
-});
-
-const decode = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, '')
-  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&(lt|gt|quot|apos|nbsp);/g, (_, n) => ({ lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' })[n]).replace(/&amp;/g, '&').trim();
-export function parseRss(xml, max = 6) {
-  const get = (item, t) => decode(item.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`))?.[1] || '');
-  return [...xml.matchAll(/<item[\s>][\s\S]*?<\/item>/g)].slice(0, max).map(([item]) => ({ title: get(item, 'title'), link: get(item, 'link') }));
-}
-const FEEDS = { si: ['BBC සිංහල', 'https://feeds.bbci.co.uk/sinhala/rss.xml'], en: ['Ada Derana', 'https://www.adaderana.lk/rss.php'] };
-cmd({ name: 'news', alias: ['lankanews', 'puwath'], react: '📰', category: 'search', cooldown: 10, desc: 'අලුත්ම news (සිංහල / English)', usage: 'news | news en' }, async (c) => {
-  const [name, url] = FEEDS[c.args[0] === 'en' ? 'en' : 'si'];
-  const items = parseRss(await getText(url));
-  if (!items.length) throw new UserError('News ගන්න බැරි වුණා.');
-  return c.reply(`📰 *${name}*\n\n${items.map((x) => `▫️ *${x.title}*\n${x.link}`).join('\n\n')}`);
 });
 
 cmd({ name: 'wiki', alias: ['wikipedia'], react: '📚', category: 'search', desc: 'Wikipedia (සිංහල, නැත්නම් English)', usage: 'wiki සීගිරිය' }, async (c) => {
@@ -74,5 +61,5 @@ cmd({ name: 'tv', alias: ['series'], react: '📺', category: 'search', desc: 'T
   const q = need(c, 'Series එකේ නම දෙන්න.');
   const s = await getJson(`https://api.tvmaze.com/singlesearch/shows?q=${q}&embed=nextepisode`).catch((e) => { throw e.status === 404 ? new UserError('Series එක හම්බවුණේ නෑ.') : e; });
   const next = s._embedded?.nextepisode;
-  return c.reply(`📺 *${s.name}* (${s.premiered?.slice(0, 4) || '?'})\n⭐ ${s.rating?.average ?? '-'}  •  ${s.status}\n🎭 ${s.genres.join(', ') || '-'}\n${next ? `⏭️ ඊළඟ episode: ${next.airdate} (S${next.season}E${next.number})\n` : ''}\n${decode(s.summary || '').slice(0, 800)}\n\n🔗 ${s.url}`);
+  return c.reply(`📺 *${s.name}* (${s.premiered?.slice(0, 4) || '?'})\n⭐ ${s.rating?.average ?? '-'}  •  ${s.status}\n🎭 ${s.genres.join(', ') || '-'}\n${next ? `⏭️ ඊළඟ episode: ${next.airdate} (S${next.season}E${next.number})\n` : ''}\n${plain(s.summary || '').slice(0, 800)}\n\n🔗 ${s.url}`);
 });
