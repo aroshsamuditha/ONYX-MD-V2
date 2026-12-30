@@ -1,24 +1,25 @@
 import os from 'node:os';
+import { askButtons } from '../lib/buttons.js';
 import { cmd, commands, findCommand } from '../lib/commands.js';
 import { mb, runtime } from '../lib/util.js';
 
 const TITLES = { main: '🔥 MAIN', ai: '🤖 AI', download: '📥 DOWNLOAD', convert: '🔄 CONVERT', search: '🔍 SEARCH', group: '👥 GROUP', games: '🎮 GAMES', tools: '🧰 TOOLS', owner: '👑 OWNER' };
 
-cmd({ name: 'menu', alias: ['help', 'list'], react: '👾', category: 'main', desc: 'හැම command එකක්ම', usage: 'menu | menu song' }, async (c) => {
+cmd({ name: 'menu', alias: ['help', 'list'], react: '👾', category: 'main', desc: 'හැම command එකක්ම', usage: 'menu | menu all | menu song' }, async (c) => {
   const p = c.config.prefix;
-  if (c.q) {
+  if (c.q && c.args[0].toLowerCase() !== 'all') {
     const x = findCommand(c.args[0].replace(p, '').toLowerCase());
     if (!x) return c.reply(`❌ "${c.args[0]}" කියලා command එකක් නෑ. ${p}menu බලන්න.`);
     return c.reply(`*${p}${x.name}*\n${x.desc}\n\n📝 ${p}${x.usage || x.name}${x.alias.length ? `\n🔁 ${x.alias.map((a) => p + a).join(', ')}` : ''}${x.admin ? '\n🛡️ Admins only' : ''}${x.owner ? '\n👑 Owner only' : ''}`);
   }
-  let text = `👋 *Hello ${c.name}*\n*🌀 ONYX MD 🔥 V3*\n⏱️ ${runtime(process.uptime())}  •  📦 ${commands.length} commands\n`;
-  for (const [key, title] of Object.entries(TITLES)) {
-    if (key === 'owner' && !c.isOwner) continue;
-    const list = commands.filter((x) => x.category === key);
-    if (list.length) text += `\n*${title}*\n${list.map((x) => `▫️ ${p}${x.name}`).join('\n')}\n`;
-  }
-  text += `\n💡 Command එකක් ගැන දැනගන්න: *${p}menu song*\n${c.config.footer}`;
-  await c.send({ image: { url: c.config.image }, caption: text }, { quoted: c.m.msg }).catch(() => c.reply(text));
+  const groups = Object.entries(TITLES).filter(([key]) => key !== 'owner' || c.isOwner).map(([key, title]) => [title, commands.filter((x) => x.category === key)]).filter(([, l]) => l.length);
+  const head = `👋 *Hello ${c.name}*\n*🌀 ONYX MD 🔥 V3*\n⏱️ ${runtime(process.uptime())}  •  📦 ${commands.length} commands`;
+  if (c.q) return c.reply(`${head}\n${groups.map(([title, l]) => `\n*${title}*\n${l.map((x) => `▫️ ${p}${x.name}`).join('\n')}`).join('\n')}\n\n${c.config.footer}`);
+  await askButtons(c, {
+    image: c.config.image,
+    body: `${head}\n\nකොටසක් තෝරන්න. ඔක්කොම එකපාර බලන්න: *${p}menu all*`,
+    choices: groups.map(([title, l]) => ({ text: title, run: (x) => x.reply(`*${title}*\n\n${l.map((k) => `▫️ *${p}${k.name}*\n     ${k.desc}`).join('\n')}\n\n💡 විස්තර: *${p}menu ${l[0].name}*\n${x.config.footer}`) })),
+  });
 });
 
 cmd({ name: 'alive', react: '🌀', category: 'main', desc: 'Bot online ද කියලා බලන්න' }, (c) => {

@@ -1,5 +1,7 @@
 import fs from 'node:fs/promises';
+import { askButtons } from '../lib/buttons.js';
 import { cmd } from '../lib/commands.js';
+import { toVoice } from '../lib/media.js';
 import { UserError, getBuffer, getJson, heavy, linkFrom, mb, withTemp } from '../lib/util.js';
 import { download, search } from '../lib/ytdlp.js';
 
@@ -21,30 +23,47 @@ async function findVideo(c) {
   return videos[0];
 }
 
-async function sendInfo(c, v, icon) {
-  if (v.seconds > 3600) throw new UserError('පැයකට වඩා දිග ඒවා download කරන්න බෑ.');
-  const caption = `${icon} *${v.title}*\n👤 ${v.author || '-'}\n${v.timestamp ? `⏰ ${v.timestamp}\n` : ''}🔗 ${v.url}\n\n⬇️ Download වෙනවා...`;
-  await (v.thumbnail ? c.send({ image: { url: v.thumbnail }, caption }, { quoted: c.m.msg }) : c.reply(caption)).catch(() => {});
+const info = (v, icon) => `${icon} *${v.title}*\n👤 ${v.author || '-'}\n${v.timestamp ? `⏰ ${v.timestamp}\n` : ''}🔗 ${v.url}`;
+const checkLength = (v) => { if (v.seconds > 3600) throw new UserError('පැයකට වඩා දිග ඒවා download කරන්න බෑ.'); };
+const docCaption = (c, title) => `📄 ${title}\n\n${c.config.footer}`;
+
+/** kind: audio, document or voice */
+function sendSong(v, kind) {
+  return (c) => heavy(() => withTemp(async (dir) => {
+    const data = await fs.readFile(await download(v.url, dir, { audio: true }));
+    const quoted = { quoted: c.m.msg };
+    if (kind === 'document') return c.send({ document: data, mimetype: 'audio/mpeg', fileName: `${safeName(v.title)}.mp3`, caption: docCaption(c, v.title) }, quoted);
+    if (kind === 'voice') return c.send({ audio: await toVoice(data), mimetype: 'audio/ogg; codecs=opus', ptt: true }, quoted);
+    return c.send({ audio: data, mimetype: 'audio/mpeg', fileName: `${safeName(v.title)}.mp3` }, quoted);
+  }));
+}
+function sendVideo(v, height, asDocument = false) {
+  return (c) => heavy(() => withTemp(async (dir) => {
+    const data = await fs.readFile(await download(v.url, dir, { height }));
+    return c.send(asDocument
+      ? { document: data, mimetype: 'video/mp4', fileName: `${safeName(v.title)}.mp4`, caption: docCaption(c, v.title) }
+      : { video: data, mimetype: 'video/mp4', caption: `🎬 ${v.title}\n\n${c.config.footer}` }, { quoted: c.m.msg });
+  }));
 }
 
-cmd({ name: 'song', alias: ['play', 'mp3', 'yta'], react: '🎵', category: 'download', cooldown: 15, desc: 'YouTube සින්දු MP3', usage: 'song <නම හෝ link>' }, async (c) => {
-  const v = await findVideo(c);
-  await sendInfo(c, v, '🎵');
-  await heavy(() => withTemp(async (dir) => {
-    const file = await download(v.url, dir, { audio: true });
-    await c.send({ audio: await fs.readFile(file), mimetype: 'audio/mpeg', fileName: `${safeName(v.title)}.mp3` }, { quoted: c.m.msg });
-  }));
+cmd({ name: 'song', alias: ['play', 'mp3', 'yta'], react: '🎵', category: 'download', cooldown: 8, desc: 'YouTube සින්දු. Audio, document හෝ voice විදිහට button එකෙන් තෝරන්න', usage: 'song <නම හෝ link>' }, async (c) => {
+  const v = await findVideo(c); checkLength(v);
+  await askButtons(c, { body: info(v, '🎵'), image: v.thumbnail, choices: [
+    { text: '🎵 Audio', react: '⬇️', run: sendSong(v, 'audio') },
+    { text: '📄 Document', react: '⬇️', run: sendSong(v, 'document') },
+    { text: '🎙️ Voice', react: '⬇️', run: sendSong(v, 'voice') },
+  ] });
 });
 
-cmd({ name: 'video', alias: ['ytv', 'mp4'], react: '🎬', category: 'download', cooldown: 20, desc: 'YouTube video (480p, නැත්නම් 360/720)', usage: 'video <නම හෝ link> | video 720 <නම>' }, async (c) => {
-  let height = 480;
-  if (/^(360|480|720)$/.test(c.args[0]) && c.args.length > 1) { height = Number(c.args.shift()); c.q = c.args.join(' '); }
-  const v = await findVideo(c);
-  await sendInfo(c, v, '🎬');
-  await heavy(() => withTemp(async (dir) => {
-    const file = await download(v.url, dir, { height });
-    await c.send({ video: await fs.readFile(file), mimetype: 'video/mp4', caption: `🎬 ${v.title}\n\n${c.config.footer}` }, { quoted: c.m.msg });
-  }));
+cmd({ name: 'video', alias: ['ytv', 'mp4'], react: '🎬', category: 'download', cooldown: 8, desc: 'YouTube video. Quality එක button එකෙන් තෝරන්න', usage: 'video <නම හෝ link>' }, async (c) => {
+  const v = await findVideo(c); checkLength(v);
+  await askButtons(c, { body: info(v, '🎬'), image: v.thumbnail, choices: [
+    { text: '🎬 360p', react: '⬇️', run: sendVideo(v, 360) },
+    { text: '🎬 480p', react: '⬇️', run: sendVideo(v, 480) },
+    { text: '🎬 720p', react: '⬇️', run: sendVideo(v, 720) },
+    { text: '📄 Document (480p)', react: '⬇️', run: sendVideo(v, 480, true) },
+    { text: '🎵 Audio විතරක්', react: '⬇️', run: sendSong(v, 'audio') },
+  ] });
 });
 
 /** Facebook, Instagram, Pinterest and X share the same downloader; only the accepted sites differ. */
@@ -52,11 +71,16 @@ function site({ name, alias, hosts, label, react }) {
   cmd({ name, alias, react, category: 'download', cooldown: 15, desc: `${label} video download`, usage: `${name} <link>` }, async (c) => {
     const url = linkFrom(quotedText(c), hosts);
     if (!url) throw new UserError(`${label} link එකක් දෙන්න.`);
-    await heavy(() => withTemp(async (dir) => {
+    const get = (asDocument) => (x) => heavy(() => withTemp(async (dir) => {
       const file = await download(url, dir, { height: 720 });
-      const data = await fs.readFile(file);
-      await c.send(file.endsWith('.mp4') ? { video: data, mimetype: 'video/mp4', caption: c.config.footer } : { image: data, caption: c.config.footer }, { quoted: c.m.msg });
+      const data = await fs.readFile(file); const isVideo = file.endsWith('.mp4'); const quoted = { quoted: x.m.msg };
+      if (asDocument) return x.send({ document: data, mimetype: isVideo ? 'video/mp4' : 'image/jpeg', fileName: `${name}-onyx.${file.split('.').pop()}`, caption: x.config.footer }, quoted);
+      return x.send(isVideo ? { video: data, mimetype: 'video/mp4', caption: x.config.footer } : { image: data, caption: x.config.footer }, quoted);
     }));
+    await askButtons(c, { body: `${react} *${label} download*`, choices: [
+      { text: '🎬 සාමාන්‍ය', react: '⬇️', run: get(false) },
+      { text: '📄 Document', react: '⬇️', run: get(true) },
+    ] });
   });
 }
 site({ name: 'fb', alias: ['facebook'], hosts: ['facebook.com', 'fb.watch', 'fb.com'], label: 'Facebook', react: '📘' });
@@ -75,14 +99,17 @@ const abs = (u) => new URL(u, 'https://www.tikwm.com').href;
 
 cmd({ name: 'tt', alias: ['tiktok'], react: '🎁', category: 'download', cooldown: 8, desc: 'TikTok video / photos (watermark නැතුව)', usage: 'tt <link>' }, async (c) => {
   const d = await tiktok(c);
-  const caption = `🎬 ${d.title || 'TikTok'}\n👤 ${d.author?.nickname || '-'}\n\n${c.config.footer}`;
-  await heavy(async () => {
-    if (d.images?.length) {
-      for (const [i, img] of d.images.slice(0, 10).entries()) await c.send({ image: (await getBuffer(img, { maxMb: 10 })).buffer, ...(i ? {} : { caption }) });
-      return;
-    }
-    await c.send({ video: (await getBuffer(abs(d.play))).buffer, mimetype: 'video/mp4', caption }, { quoted: c.m.msg });
-  });
+  const title = d.title || 'TikTok';
+  const caption = `🎬 ${title}\n👤 ${d.author?.nickname || '-'}\n\n${c.config.footer}`;
+  if (d.images?.length) {
+    return heavy(async () => { for (const [i, img] of d.images.slice(0, 10).entries()) await c.send({ image: (await getBuffer(img, { maxMb: 10 })).buffer, ...(i ? {} : { caption }) }); });
+  }
+  const video = () => getBuffer(abs(d.play));
+  return askButtons(c, { body: `🎬 *${title}*\n👤 ${d.author?.nickname || '-'}`, image: d.cover ? abs(d.cover) : null, choices: [
+    { text: '🎬 Video', react: '⬇️', run: (x) => heavy(async () => x.send({ video: (await video()).buffer, mimetype: 'video/mp4', caption }, { quoted: x.m.msg })) },
+    { text: '📄 Document', react: '⬇️', run: (x) => heavy(async () => x.send({ document: (await video()).buffer, mimetype: 'video/mp4', fileName: `${safeName(title)}.mp4`, caption }, { quoted: x.m.msg })) },
+    ...(d.music ? [{ text: '🎵 Audio', react: '⬇️', run: async (x) => x.send({ audio: (await getBuffer(abs(d.music), { maxMb: 20 })).buffer, mimetype: 'audio/mpeg' }, { quoted: x.m.msg }) }] : []),
+  ] });
 });
 cmd({ name: 'ttmp3', alias: ['tiktokmp3'], react: '🎶', category: 'download', cooldown: 8, desc: 'TikTok එකේ සද්දේ විතරක්', usage: 'ttmp3 <link>' }, async (c) => {
   const d = await tiktok(c);
