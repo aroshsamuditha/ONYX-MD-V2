@@ -5,6 +5,7 @@ import { loadPlugins } from './lib/commands.js';
 import { Db } from './lib/db.js';
 import { createState } from './lib/state.js';
 import { prepareAuth, startClient } from './lib/client.js';
+import { Minis } from './lib/minis.js';
 import { startNews } from './lib/news.js';
 import { startSchedules } from './lib/schedule.js';
 import { startReminders } from './lib/reminders.js';
@@ -30,4 +31,9 @@ try { prepareAuth(); } catch (e) {
 startReminders({ db, state });
 startNews({ db, state });
 startSchedules({ db, state });
+const minis = new Minis({ main: state });
+state.minis = minis;
+process.on('exit', () => minis.flush());
 await startClient({ db, state });
+const count = minis.startAll();
+if (count) console.log(`🤖 Mini bots: ${count}`);

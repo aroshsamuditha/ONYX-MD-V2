@@ -30,6 +30,15 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 
 `.tt`, `.kick`, `.mute`, `.newson`, `.sticker` වගේ පරණ නම් කෙලින්ම ගැහුවත් වැඩ.
 
+## Mini bots
+
+කෙනෙක් main bot ගේ **inbox** එකට ඇවිත් `.connect` ගැහුවම code එකක් එනවා. ඒක WhatsApp → Linked devices එකට දැම්මම එයාගේ number එකත් mini bot කෙනෙක් වෙනවා.
+
+- හදාගන්න පුළුවන් message කරන number එකට විතරයි. Owner වෙන්නේ ඒ කෙනා විතරයි.
+- පටන් ගන්නකොට `private`. හැමෝටම දෙන්න `.mode public`.
+- අයින් කරන්න `.disconnect`. Main owner ට `.minis`.
+- ඔයා ළඟ `auth/minis` එකේ තියෙන්නේ **වෙන අයගේ WhatsApp logins**. ඒ folder එක කාටවත් දෙන්න එපා.
+
 ## Environment variables
 
 | නම | විස්තරය |
@@ -48,6 +57,7 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 | `OMDB_API_KEY` | Optional. `movie` එකට ([free](https://www.omdbapi.com/apikey.aspx)) |
 | `YTDLP_COOKIES` | Optional. YouTube block වුණොත් cookies file එකේ path එක |
 | `MAX_FILE_MB` | Default 60 |
+| `MAX_MINI_BOTS` | Default 5, `0` = off |
 
 ## Host කරන්න
 
