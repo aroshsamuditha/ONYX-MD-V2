@@ -58,8 +58,8 @@ test('every command has a description and a known category', () => {
 test('menu lists commands and hides owner commands from others', async () => {
   const t = setup();
   const out = texts(await t.say('.menu all'));
-  assert.match(out, /\.song/); assert.match(out, /\.antilink/); assert.doesNotMatch(out, /broadcast/);
-  assert.match(texts(await t.say('.menu all', { from: '1@lid', alt: OWNER })), /broadcast/);
+  assert.match(out, /\.song/); assert.match(out, /\.protect/); assert.doesNotMatch(out, /settings/);
+  assert.match(texts(await t.say('.menu all', { from: '1@lid', alt: OWNER })), /settings/);
   assert.match(texts(await t.say('.menu song', { from: '5@lid' })), /YouTube/);
 });
 test('owner is matched exactly, not by a part of the number', async () => {
@@ -199,4 +199,40 @@ test('the library accepts the button messages we build', async () => {
   const { generateWAMessageContent } = await import('@whiskeysockets/baileys'); const t = setup(); const [msg] = (await t.say('.menu')).filter((x) => x.interactive);
   const m = await generateWAMessageContent({ interactive: { body: msg.interactive.body, nativeFlow: msg.interactive.nativeFlow } }, {});
   assert.equal(m.interactiveMessage.nativeFlowMessage.buttons[0].name, 'quick_reply');
+});
+test('the menu is short, and every shortcut still exists', async () => {
+  const { hiddenNames, visible, findCommand } = await import('../lib/commands.js');
+  assert.ok(visible().length <= 35, `${visible().length} visible`); for (const h of hiddenNames()) assert.ok(findCommand(h), h);
+});
+test('news buttons follow the state and check who taps', async () => {
+  const t = setup(); let b = buttons(await t.say('.news', { from: USER })); assert.ok(b.some((x) => /Auto news on/.test(x.text)));
+  t.sent.length = 0; await tap(t, b.find((x) => /Auto news on/.test(x.text)).id, USER); assert.match(texts(t.sent), /admins/);
+  newsStore(t.db).chats[GROUP] = { lang: 'si' }; b = buttons(await t.say('.news', { from: ADMIN })); await tap(t, b.find((x) => /off/.test(x.text)).id, ADMIN); assert.ok(!newsStore(t.db).chats[GROUP]);
+});
+test('member buttons act on the person from the first message', async () => {
+  const t = setup(); assert.match(texts(await t.say('.member @222', { from: '333@lid', ctx: { mentionedJid: [USER] } })), /admins/);
+  const b = buttons(await t.say('.member @222', { from: ADMIN, ctx: { mentionedJid: [USER] } })); assert.ok(!b.some((x) => /ban/.test(x.text)));
+  await tap(t, b.find((x) => /Kick/.test(x.text)).id, ADMIN); assert.deepEqual(t.actions, [['remove', USER]]);
+});
+test('a person who lost admin cannot use old buttons', async () => {
+  const t = setup(); const b = buttons(await t.say('.protect', { from: ADMIN })); const old = t.sock.groupMetadata;
+  t.sock.groupMetadata = async () => { const m = await old(); m.participants[1].admin = null; return m; }; t.state.groups.clear();
+  await tap(t, b[0].id, ADMIN); assert.equal(t.db.group(GROUP).antilink, 'off');
+});
+test('protect, group and settings buttons change the right thing', async () => {
+  const t = setup(); let b = buttons(await t.say('.protect', { from: ADMIN })); await tap(t, b[0].id, ADMIN); assert.equal(t.db.group(GROUP).antilink, 'delete');
+  b = buttons(await t.say('.group', { from: ADMIN })); await tap(t, b.find((x) => /Welcome on/.test(x.text)).id, ADMIN); assert.equal(t.db.group(GROUP).welcome, true);
+  const O = { from: '1@lid', alt: OWNER }; const ownerTap = (id) => t.handle({ key: { remoteJid: GROUP, participant: '1@lid', participantAlt: OWNER, id: `b${n++}` }, message: { templateButtonReplyMessage: { selectedId: id } } });
+  assert.match(texts(await t.say('.settings')), /owner/); b = buttons(await t.say('.settings', O)); t.sent.length = 0;
+  await ownerTap(b.find((x) => /Auto settings/.test(x.text)).id); b = buttons(t.sent); await ownerTap(b[0].id); assert.equal(t.db.data.settings.autoReply, false);
+});
+test('dl finds the right site', async () => {
+  const t = setup(); assert.match(texts(await t.say('.dl https://fb.watch/abc/')), /Facebook/); assert.match(texts(await t.say('.dl https://youtu.be/jNQXAC9IVRw', { from: '333@lid' })), /YouTube/);
+  assert.match(texts(await t.say('.dl hello', { from: '5@lid' })), /Link/);
+});
+test('every hub opens with 1 to 10 buttons', async () => {
+  for (const h of ['.menu', '.alive', '.news', '.ai', '.group', '.protect', '.game', '.tools', '.settings', '.logo Arosh', '.movie Dark', '.tag hello', '.convert']) {
+    const t = setup(); const out = await t.say(h, { from: OWNER, ...(h === '.convert' && { ctx: { stanzaId: 'q', participant: USER, quotedMessage: { videoMessage: { mimetype: 'video/mp4' } } } }) }); const b = buttons(out);
+    assert.ok(b && b.length >= 1 && b.length <= 10, `${h} ${texts(out)}`); assert.ok(b.every((x) => x.text.length <= 25), h);
+  }
 });
