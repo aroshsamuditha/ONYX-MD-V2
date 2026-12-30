@@ -1,143 +1,76 @@
-# ONYX-MD
-### **A JAVASCRIPT WHATSAPP BOT 🌀🔥**
+# 🌀 ONYX MD V3
 
-*A WhatsApp based third party application that provide many services with a real-time automated conversational experience.*
+![ONYX MD](https://raw.githubusercontent.com/aroshsamuditha/ONYX-MEDIA/refs/heads/main/oNYX%20bOT.jpg)
 
-![cover](https://raw.githubusercontent.com/aroshsamuditha/ONYX-MEDIA/refs/heads/main/oNYX%20bOT.jpg)
+Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 
-**ONYX MD** is a user bot for WhatsApp that allows you to do many tasks. This project mainly focuses on making the user's work easier. This project is coded with JavaScript and Docker. Also, you are not allowed to make any modifications to this project. This is our first bot and we will work on providing more updates in the future. Until then, enjoy!🌀🔥
-⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
+## පටන් ගන්න
 
----
-### ※ Visit our official whatsapp group
-**[JOIN 🔗](https://chat.whatsapp.com/IT6mjqGINN6LaLSKnTZd6r)**
+1. **Session ID එක ගන්න.** [ONYX-PIER-CODE-2](https://github.com/aroshsamuditha/ONYX-PIER-CODE-2) site එකෙන් link කළාම, ඔයාගේම chat එකට `ONYX~...` එකක් එනවා. V2 එකේ පරණ (Mega) ID වැඩ කරන්නේ නෑ.
+2. **Settings දාන්න.** `env.example` එක `.env` කියලා copy කරලා `SESSION_ID` සහ `OWNER_NUM` දාන්න. Host එකක නම් environment variables විදිහට දාන්න.
+3. **Run කරන්න.** `npm install`, ඊට පස්සේ `npm start`. PC එකේ `ffmpeg` සහ `yt-dlp` install කරලා තියෙන්න ඕන.
 
-### ※ You can join our Cool Art WhatsApp Group by this invite link
-**[JOIN 🔗](https://chat.whatsapp.com/IT6mjqGINN6LaLSKnTZd6r)**
+> 🛑 `SESSION_ID`, API keys, `.env`, `auth/` කවදාවත් GitHub එකට දාන්න එපා. `SESSION_ID` එක තියෙන කෙනෙක්ට ඔයාගේ WhatsApp එක පාවිච්චි කරන්න පුළුවන්.
 
----
-### GET SESSION ID:
-**[SESSION ID 🔗](https://improved-jillian-arosha01-51df8b45.koyeb.app/)**
+## Commands
 
-### CREATE MEGA ACCOUNT:
-**[MEGA 📁](https://mega.io/)**
+`.menu` ගැහුවාම ඔක්කොම එනවා. `.menu song` වගේ ගැහුවාම ඒ command එක ගැන විස්තර එනවා.
 
-### GEMINI API:
-**[GEMINI ⭐](https://aistudio.google.com/prompts/new_chat)**
-
-### MOVIE API:
-**[MOVIE 🎞](https://api.skymansion.site/movies-dl/)**
-
----
-### MOVIE API:
-**[LUNES HOST 👾](https://betadash.lunes.host/login)**
-
-
-## 🚀 Quick Start
-
-### Local Development
-```bash
-npm install
-npm start
-```
-
-### 🚂 Railway Deployment
-This bot is now configured for Railway deployment! 
-
-**Quick Deploy:**
-1. Fork this repository
-2. Go to [Railway](https://railway.app)
-3. Create new project from GitHub
-4. Add environment variables (see `env.example`)
-5. Deploy!
-
-**For detailed Railway deployment guide, see [RAILWAY_DEPLOYMENT.md](./RAILWAY_DEPLOYMENT.md)**
-
-
-***සෑ.යු - Lunes Host platform එකෙන් ඔයා Bot ව Deploy කරනවනම් Movie API එක දාන්න එපා (මේ platform එකෙන් deploy කරාම Movie download කරන්න බෑ )***
-
----
-
-
-## 🚀 Deployment Options
-
-### 🚂 Railway (Recommended)
-- **Easy deployment** with automatic scaling
-- **24/7 uptime** with health checks
-- **Free tier available**
-- See [RAILWAY_DEPLOYMENT.md](./RAILWAY_DEPLOYMENT.md) for detailed guide
-
-### 🌊 GitHub Actions
-COPY WORKFLOW CODE 🌀🔥
-
-```
-name: OnyxMD.js CI
-
-concurrency:
-  group: onyx-md-v2-main
-  cancel-in-progress: true
-
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
-  schedule:
-    - cron: '0 0,6,12,18 * * *'
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    env:
-      GITHUB_TOKEN: ${{ secrets.PAT_GITHUB }}
-    strategy:
-      matrix:
-        node-version: [20.x]
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Clean node_modules
-        run: rm -rf node_modules
-
-      - name: Install dependencies (with real PAT)
-        run: npm install
-
-      - name: Start application
-        run: nohup npm start &
-
-      - name: Keep workflow alive
-        run: sleep 21540
-
-  next-job:
-    needs: build
-    runs-on: ubuntu-latest
-    env:
-      GITHUB_TOKEN: ${{ secrets.PAT_GITHUB }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: 20.x
-
-      - name: Do something after build
-        run: echo "The first job is done! Now running the next job." 
-
-```
-
-## **Contact ONYX MD Developers**
-
-| <a href="https://wa.me/94761676948?text=*Hi,+Arosh🌀🔥*"><img src="https://raw.githubusercontent.com/aroshsamuditha/ONYX-MEDIA/refs/heads/main/IMG/me.png" width=150 height=150></a> | <a href="https://www.facebook.com/profile.php?id=61550302625124&mibextid=ZbWKwL"><img src="https://raw.githubusercontent.com/aroshsamuditha/ONYX-MEDIA/refs/heads/main/IMG/shakthi.png" width=150 height=150></a> |
+| | |
 |---|---|
-| **[Arosh Samuditha](https://wa.me/94761676948?text=*Hi,+Arosh🌀🔥*)**</br>Main Developer & Owner</br>**[CREATIVE DEVIL💜🪄]** | **[Shakthi]( )**</br>Help Developer and errors fixed ||
+| 🤖 AI | `ai` (photo, voice, PDF එක්කත්), `transcribe`, `summary`, `imagine`, `chatbot` |
+| 📥 Download | `song`, `video`, `tt`, `ttmp3`, `fb`, `insta`, `pin`, `x`, `gdrive`, `apk` |
+| 🔄 Convert | `sticker`, `take`, `toimg`, `tomp3`, `tovoice`, `tts`, `tr`, `qr`, `logo` |
+| 🔍 Search | `news`, `wiki`, `weather`, `currency`, `define`, `movie`, `tv`, `yts` |
+| 👥 Group | `kick`, `add`, `promote`, `mute`, `tagall`, `hidetag`, `poll`, `warn`, `save`/`note`, `antilink`, `antibad`, `antispam`, `welcome` |
+| 🎮 Games | `ttt`, `quiz`, `guess`, `truth`, `dare`, `top`, `hack` |
+| 🧰 Tools | `remind`, `afk`, `calc`, `short`, `password` |
+| 👑 Owner | `mode`, `ban`, `block`, `broadcast`, `setreply`, `backup`, `restart` |
 
+## Environment variables
+
+| නම | විස්තරය |
+|---|---|
+| `SESSION_ID` | Pair site එකෙන් ගත්ත ID එක |
+| `OWNER_NUM` | ඔයාගේ number එක (`94...`). කීපයක් නම් comma එකකින් වෙන් කරන්න |
+| `PREFIX` | Default `.` |
+| `MODE` | `public`, `private`, `groups`, `inbox` |
+| `AUTO_READ_STATUS`, `AUTO_REPLY`, `AUTO_REACT`, `AUTO_STICKER`, `AUTO_VOICE` | `true` / `false` |
+| `GEMINI_API_KEY` | [Free key](https://aistudio.google.com/apikey). AI commands වලට ඕන |
+| `GEMINI_MODEL` | Default `gemini-3.8-flash` |
+| `POLLINATIONS_API_KEY` | Optional. `imagine` එකට |
+| `OMDB_API_KEY` | Optional. `movie` එකට ([free](https://www.omdbapi.com/apikey.aspx)) |
+| `YTDLP_COOKIES` | Optional. YouTube block වුණොත් cookies file එකේ path එක |
+| `MAX_FILE_MB` | Default 60 |
+
+## Host කරන්න
+
+**Android phone (Termux):** card එකක් ඕන නෑ, YouTube block වෙන්නෙත් අඩුයි. [F-Droid එකෙන් Termux](https://f-droid.org/packages/com.termux/) දාලා:
+
+```bash
+pkg install -y git && git clone https://github.com/aroshsamuditha/ONYX-MD-V2 && cd ONYX-MD-V2 && bash termux.sh
+```
+
+Phone එක charge එකේ තියලා, Termux එකේ battery optimization off කරන්න. `logo` command එක Termux එකේ නෑ.
+
+**Docker (VPS / Northflank):** `Dockerfile` එක තියෙනවා. VPS එකක නම් `docker compose up -d`.
+
+**Render:** `render.yaml` එක තියෙනවා. Free plan එක විනාඩි 15ක් traffic නැත්නම් sleep වෙනවා, ඒ වෙලාවට bot එක offline. Restart වෙද්දී group settings, warnings, reminders මැකෙනවා.
+
+එකම `SESSION_ID` එකෙන් තැන් දෙකක run කරන්න එපා.
+
+## අලුත් command එකක් හදන්න
+
+`plugins/` එකේ file එකක් හදන්න:
+
+```js
+import { cmd } from '../lib/commands.js';
+
+cmd({ name: 'hello', category: 'tools', desc: 'Hello කියන්න' }, (c) => c.reply(`Hello ${c.name}!`));
+```
+
+Test කරන්න `npm test`.
+
+## දැනගන්න
+
+මේක WhatsApp එකේ official API එකක් නෙවෙයි. Spam යැව්වොත් number එක ban වෙන්න පුළුවන්, ඒ නිසා වෙනම number එකක් පාවිච්චි කරන එක හොඳයි. Download කරන දේවල් වල අයිතිය ඒවා හදපු අයට.
