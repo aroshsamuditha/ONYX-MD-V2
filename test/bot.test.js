@@ -191,6 +191,17 @@ test('buttons: only the person who asked can tap, a number works too, old button
   t.sent.length = 0; await tap(t, 'onyx:abcdef:0', USER); assert.match(texts(t.sent), /පරණයි/);
   t.sent.length = 0; await tap(t, 'someone-elses-button', USER); assert.equal(t.sent.length, 0);
 });
+test('buttons on the bot number: hint says to type a number, and every owner number can choose', async () => {
+  const t = setup();
+  const own = await t.say('.settings', { from: BOT, fromMe: true });
+  assert.match(texts(own), /WhatsApp දෙන්නේ නෑ/);
+  assert.ok((await t.say('3', { from: BOT, fromMe: true })).length > 0, 'number from the same account works');
+  const id = buttons(own)[2].id;
+  const press = async (from, alt) => { const start = t.sent.length; await t.handle({ key: { remoteJid: GROUP, participant: from, participantAlt: alt, id: `p${n++}` }, message: { interactiveResponseMessage: { nativeFlowResponseMessage: { name: 'quick_reply', paramsJson: JSON.stringify({ id }) } } } }); return texts(t.sent.slice(start)); };
+  assert.match(await press('1@lid', OWNER), /Auto replies/);
+  assert.match(await press(USER), /ගහපු කෙනාට විතරයි/);
+  assert.doesNotMatch(texts(await t.say('.settings', { from: '1@lid', alt: OWNER })), /WhatsApp දෙන්නේ නෑ/);
+});
 test('buttons fall back to a numbered text when they cannot be sent', async () => {
   const t = setup(); const real = t.sock.sendMessage; t.sock.sendMessage = async (to, x) => { if (x.interactive) throw new Error('no'); return real(to, x); };
   assert.match(texts(await t.say('.menu')), /\*1\.\*/); assert.match(texts(await t.say('2')), /\.ai/);
