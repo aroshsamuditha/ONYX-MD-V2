@@ -13,6 +13,7 @@ const { calculate } = await import('../lib/calc.js');
 const { linkFrom, parseDuration, createQueue } = await import('../lib/util.js');
 const { bestMove, winner } = await import('../lib/ttt.js');
 const { startReminders } = await import('../lib/reminders.js');
+const { parseDate, parseFeed, startNews, takeNew, newsStore } = await import('../lib/news.js');
 const { prepareAuth } = await import('../lib/client.js');
 const { encodeSession } = await import('../lib/session-id.js');
 const { logoSvg } = await import('../lib/logo.js');
@@ -156,3 +157,26 @@ test('queue limits parallel work', async () => {
   await Promise.all(Array.from({ length: 8 }, () => q(async () => { max = Math.max(max, ++now); await new Promise((r) => setTimeout(r, 5)); now -= 1; }))); assert.equal(max, 2);
 });
 test('logo text is escaped', () => { assert.doesNotMatch(logoSvg('neon', '<script>'), /<script>/); });
+test('news feeds: entities, photo, tracking codes and dates', () => {
+  const [x] = parseFeed('<rss><item><title><![CDATA[A &amp; B]]></title><link>https://n.lk/1?utm_source=x</link><description>&lt;img src="https://n.lk/a.jpg"&gt;&lt;p&gt;Hello&lt;/p&gt;</description><pubDate>2026-12-30 19:42:00</pubDate></item></rss>');
+  assert.equal(x.title, 'A & B'); assert.equal(x.link, 'https://n.lk/1'); assert.equal(x.image, 'https://n.lk/a.jpg'); assert.equal(x.text, 'Hello');
+  assert.equal(x.at, Date.parse('2026-12-30T14:12:00Z')); assert.equal(parseDate('nonsense'), null);
+});
+test('auto news: each new story once, nothing old, survives a restart, stops when off', async () => {
+  const t = setup(); const now = Date.now(); const item = (n, age = 0) => ({ title: `t${n}`, link: `https://n.lk/${n}`, text: '', image: null, at: now - age, source: 'S', sourceId: 's' });
+  let feed = [item(1)]; const state = createState(); state.status = 'open'; state.sock = t.sock;
+  newsStore(t.db).chats[GROUP] = { lang: 'si' };
+  const run = (db) => startNews({ db, state, get: async () => feed, gap: 0 });
+  let tick = run(t.db); await tick(); assert.equal(t.sent.length, 0, 'first look sends nothing');
+  feed = [item(2), item(9, 5 * 3600_000), item(1)]; await tick(); await tick();
+  assert.equal(t.sent.length, 1); assert.match(t.sent[0].text, /t2/); assert.equal(t.sent[0].to, GROUP);
+  t.db.flush(); const db = new Db(t.db.file); tick = run(db); await tick(); assert.equal(t.sent.length, 1);
+  feed = [item(3), ...feed]; await tick(); assert.equal(t.sent.length, 2);
+  delete newsStore(db).chats[GROUP]; feed = [item(4), ...feed]; await tick(); assert.equal(t.sent.length, 2);
+  assert.equal(takeNew(db, feed).length, 1);
+});
+test('only admins can turn auto news on or off', async () => {
+  const t = setup(); assert.match(texts(await t.say('.newson')), /admins/); assert.equal(Object.keys(newsStore(t.db).chats).length, 0);
+  newsStore(t.db).chats[GROUP] = { lang: 'si' }; await t.say('.newsoff', { from: '333@lid' }); assert.ok(newsStore(t.db).chats[GROUP]);
+  await t.say('.newsoff', { from: ADMIN }); assert.ok(!newsStore(t.db).chats[GROUP]);
+});
