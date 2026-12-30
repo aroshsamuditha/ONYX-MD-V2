@@ -46,7 +46,8 @@ function setup({ botAdmin = true } = {}) {
   };
   return { sock, db, state, say, sent, actions, handle };
 }
-const texts = (list) => list.map((x) => x.text || x.caption || '').join('\n');
+const texts = (list) => list.map((x) => x.text || x.caption || x.interactive?.body || '').join('\n');
+const buttons = (list) => list.find((x) => x.interactive)?.interactive.nativeFlow.buttons;
 
 before(async () => { await loadPlugins(); });
 
@@ -56,10 +57,10 @@ test('every command has a description and a known category', () => {
 });
 test('menu lists commands and hides owner commands from others', async () => {
   const t = setup();
-  const out = texts(await t.say('.menu'));
+  const out = texts(await t.say('.menu all'));
   assert.match(out, /\.song/); assert.match(out, /\.antilink/); assert.doesNotMatch(out, /broadcast/);
-  assert.match(texts(await t.say('.menu', { from: '1@lid', alt: OWNER })), /broadcast/);
-  assert.match(texts(await t.say('.menu song', { from: '5@lid' })), /MP3/);
+  assert.match(texts(await t.say('.menu all', { from: '1@lid', alt: OWNER })), /broadcast/);
+  assert.match(texts(await t.say('.menu song', { from: '5@lid' })), /YouTube/);
 });
 test('owner is matched exactly, not by a part of the number', async () => {
   const t = setup();
@@ -179,4 +180,23 @@ test('only admins can turn auto news on or off', async () => {
   const t = setup(); assert.match(texts(await t.say('.newson')), /admins/); assert.equal(Object.keys(newsStore(t.db).chats).length, 0);
   newsStore(t.db).chats[GROUP] = { lang: 'si' }; await t.say('.newsoff', { from: '333@lid' }); assert.ok(newsStore(t.db).chats[GROUP]);
   await t.say('.newsoff', { from: ADMIN }); assert.ok(!newsStore(t.db).chats[GROUP]);
+});
+const tap = (t, id, from) => t.handle({ key: { remoteJid: GROUP, participant: from, id: `b${n++}` }, message: { templateButtonReplyMessage: { selectedId: id, selectedDisplayText: 'x', selectedIndex: 0 } }, pushName: 'N' });
+test('buttons: only the person who asked can tap, a number works too, old buttons expire', async () => {
+  const t = setup(); const b = buttons(await t.say('.menu', { from: USER }));
+  assert.ok(b.length >= 5 && b.length <= 10); assert.ok(b.every((x) => x.type === 'quick_reply'));
+  t.sent.length = 0; await tap(t, b[1].id, '333@lid'); assert.match(texts(t.sent), /විතරයි/);
+  t.sent.length = 0; await tap(t, b[1].id, USER); assert.match(texts(t.sent), /\.ai/);
+  assert.match(texts(await t.say('3')), /\.song/); assert.equal((await t.say('3', { from: '333@lid' })).length, 0);
+  t.sent.length = 0; await tap(t, 'onyx:abcdef:0', USER); assert.match(texts(t.sent), /පරණයි/);
+  t.sent.length = 0; await tap(t, 'someone-elses-button', USER); assert.equal(t.sent.length, 0);
+});
+test('buttons fall back to a numbered text when they cannot be sent', async () => {
+  const t = setup(); const real = t.sock.sendMessage; t.sock.sendMessage = async (to, x) => { if (x.interactive) throw new Error('no'); return real(to, x); };
+  assert.match(texts(await t.say('.menu')), /\*1\.\*/); assert.match(texts(await t.say('2')), /\.ai/);
+});
+test('the library accepts the button messages we build', async () => {
+  const { generateWAMessageContent } = await import('@whiskeysockets/baileys'); const t = setup(); const [msg] = (await t.say('.menu')).filter((x) => x.interactive);
+  const m = await generateWAMessageContent({ interactive: { body: msg.interactive.body, nativeFlow: msg.interactive.nativeFlow } }, {});
+  assert.equal(m.interactiveMessage.nativeFlowMessage.buttons[0].name, 'quick_reply');
 });
