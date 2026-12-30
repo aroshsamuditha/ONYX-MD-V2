@@ -153,6 +153,46 @@ test('session id is written once and replaced only when it changes', () => {
   prepareAuth(d, encodeSession('{"a":2}')); assert.deepEqual(read(), { a: 2 });
   assert.throws(() => prepareAuth(d, 'abc#mega'));
 });
+const { Minis } = await import('../lib/minis.js');
+test('mini bots: only for the number that asks, private at first, quiet near the main bot, deleted on disconnect', async (tt) => {
+  const t = setup(); const root = path.join(dir, 'minis'); const loggedOut = []; let last;
+  t.state.sock = t.sock; const NUM = '94773333333'; const PN = `${NUM}@s.whatsapp.net`;
+  const mk = () => new Minis({ main: t.state, root, jobs: false, start: async (o) => {
+    last = o; const msgs = [];
+    const sock = { ...t.sock, user: { id: `${o.phone}:9@s.whatsapp.net`, lid: '222:9@lid' }, sent: msgs, sendMessage: async (to, x) => { msgs.push({ to, ...x }); return { key: { id: `z${msgs.length}` } }; }, logout: async () => { loggedOut.push(o.phone); }, end() {} };
+    o.state.sock = sock; if (o.pair) await o.onCode('ABCDEFGH'); o.state.status = 'open'; o.onOpen?.();
+  } });
+  t.state.minis = mk();
+  const ask = async (q = '', opt = {}) => { t.state.cooldowns.clear(); return t.say(`.connect ${q}`, { from: '222@lid', alt: PN, group: false, ...opt }); };
+  assert.match(texts(await ask('94779999999')), /message කරන number/, 'cannot link another person');
+  assert.match(texts(await ask('', { group: true })), /inbox/); assert.match(texts(await ask('', { fromMe: true, alt: undefined })), /main bot/);
+  assert.equal(buttons(await ask('0773333333')).length, 2); assert.equal(t.state.minis.list.size, 0, 'nothing before agreeing');
+  const said = texts(await t.say('1', { from: '222@lid', alt: PN, group: false })); assert.match(said, /ABCD-EFGH/); assert.match(said, /Link වුණා/);
+  const mini = t.state.minis.list.get(NUM); assert.ok(mini.linked); assert.match(texts(mini.state.sock.sent), /mini bot/);
+  assert.match(texts(await t.say('1', { from: '222@lid', alt: PN, group: false })), /දැනටමත්/);
+
+  const h = createHandler({ sock: mini.state.sock, db: mini.db, state: mini.state }).handle; const out = mini.state.sock.sent;
+  const say = async (text, key, meta) => { out.length = 0; mini.state.cooldowns.clear(); if (meta) mini.state.groups.set(key.remoteJid, { at: Date.now(), meta: { participants: meta } }); await h({ key: { id: `q${n++}`, ...key }, message: { conversation: text }, pushName: 'x' }); return texts(out); };
+  assert.match(await say('.mode', { remoteJid: PN, fromMe: true }), /private/);
+  assert.equal(await say('.menu', { remoteJid: '94775555555@s.whatsapp.net' }), '', 'strangers get nothing');
+  assert.equal(await say('.mode public', { remoteJid: OWNER }), '', 'the main owner has no rights in it');
+  assert.equal(await say('.menu', { remoteJid: BOT, fromMe: true }), '', 'silent in the main bot inbox');
+  assert.equal(await say('.menu', { remoteJid: '55@g.us', participant: PN, fromMe: true }, [{ id: PN }, { id: '999@lid', phoneNumber: BOT }]), '', 'silent where the main bot is');
+  assert.match(await say('.menu', { remoteJid: '66@g.us', participant: PN, fromMe: true }, [{ id: PN }]), /ONYX/);
+  for (const x of ['.restart', '.setreply a | b', '.connect', '.minis']) assert.match(await say(x, { remoteJid: PN, fromMe: true }), /main bot/);
+
+  mini.db.flush(); t.state.minis = mk(); assert.equal(t.state.minis.startAll(), 1); assert.equal(last.pair, undefined, 'comes back after a restart without a new code');
+  assert.match(texts(await t.say('.minis', { from: '1@lid', alt: OWNER })), /1\/5/); assert.match(texts(await t.say('.minis')), /owner/);
+  assert.match(texts(await t.say('.disconnect', { from: '333@lid' })), /එකක් නෑ/);
+  assert.match(texts(await t.say('.disconnect', { from: '222@lid', alt: PN, group: false })), /අයින් කළා/);
+  assert.deepEqual(loggedOut, [NUM]); assert.equal(fs.existsSync(path.join(root, NUM)), false);
+  t.state.minis = new Minis({ main: t.state, root, jobs: false, pairMs: 30, start: async (o) => { await o.onCode('ABCDEFGH'); } });
+  await assert.rejects(t.state.minis.link('94771234567', () => {}), /වෙලාව/); assert.equal(fs.existsSync(path.join(root, '94771234567')), false); assert.equal(t.state.minis.list.size, 0);
+});
+test('changing the main login keeps the mini bots', () => {
+  const d = path.join(dir, 'auth2'); prepareAuth(d, encodeSession('{"a":1}')); fs.mkdirSync(path.join(d, 'minis/94770000000'), { recursive: true });
+  prepareAuth(d, encodeSession('{"a":2}')); assert.ok(fs.existsSync(path.join(d, 'minis/94770000000')));
+});
 test('queue limits parallel work', async () => {
   const q = createQueue(2); let now = 0; let max = 0;
   await Promise.all(Array.from({ length: 8 }, () => q(async () => { max = Math.max(max, ++now); await new Promise((r) => setTimeout(r, 5)); now -= 1; }))); assert.equal(max, 2);
