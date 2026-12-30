@@ -19,7 +19,7 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 | | |
 |---|---|
 | 🔥 Main | `menu`, `alive` |
-| 🤖 AI | `ai` (photo, voice, PDF, chatbot, chat සාරාංශ), `study` (PDF / photo / note එකකින් MCQ quiz, ගණන් විසඳන්න, photo → text), `imagine` |
+| 🤖 AI | `ai` (photo, voice, PDF, උත්තරයකට reply කරලා කතාව දිගටම, chatbot, chat සාරාංශ), `study` (PDF / photo / note එකකින් MCQ quiz, ගණන් විසඳන්න, photo → text), `imagine` |
 | 📥 Download | `song`, `video`, `dl` (TikTok, Facebook, Instagram, Pinterest, X, Google Drive, YouTube), `apk` |
 | 🔄 Convert | `sticker`, `convert` (photo, MP3, voice), `tts`, `tr`, `qr`, `logo` |
 | 🔍 Search | `news` (auto news on/off, ක්‍රීඩා විතරක්, උදේ හවස විතරක්), `movie` (movie, TV), `wiki`, `weather`, `currency`, `define` |
@@ -41,6 +41,8 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 | `AUTO_READ_STATUS`, `AUTO_REPLY`, `AUTO_REACT`, `AUTO_STICKER`, `AUTO_VOICE` | `true` / `false` |
 | `GEMINI_API_KEY` | [Free key](https://aistudio.google.com/apikey). AI commands වලට ඕන |
 | `GEMINI_MODEL` | Default `gemini-3.8-flash` |
+| `GEMINI_IMAGES_PER_DAY` | `.imagine` එකට දවසකට Gemini photos ගාණ. Default 10, `0` = off. Google එකේ billing on නම් විතරයි වැඩ (photo එකකට $0.034 විතර), නැත්නම් free service එකෙන් හැදෙනවා |
+| `GEMINI_IMAGE_MODEL` | Default `gemini-nano-banana-2.1` |
 | `GEMINI_FALLBACKS` | ප්‍රධාන model එක busy / හෙමින් නම් පාවිච්චි කරන ඒවා. Default `gemini-3.5-flash-lite,gemini-3.6-flash` |
 | `POLLINATIONS_API_KEY` | Optional. `imagine` එකට |
 | `OMDB_API_KEY` | Optional. `movie` එකට ([free](https://www.omdbapi.com/apikey.aspx)) |
