@@ -44,7 +44,7 @@ listen(async (c) => {
   }
   if (g.antibad && hasBadWord(c.text, g.badWords)) { await remove(); await c.warn(c.sender, 'නරක වචන'); return true; }
   if (g.antispam) {
-    const key = `${c.chat}|${c.sender}`; const now = Date.now();
+    const key = `${c.m.me}|${c.chat}|${c.sender}`; const now = Date.now();
     const times = (recent.get(key) || []).filter((t) => now - t < 8000); times.push(now); recent.set(key, times);
     if (recent.size > 2000) for (const [k, v] of recent) if (now - v.at(-1) > 8000) recent.delete(k);
     if (times.length >= 7) { recent.delete(key); await remove(); await c.warn(c.sender, 'Spam'); return true; }

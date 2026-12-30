@@ -9,7 +9,7 @@ listen(async (c) => {
   const hit = replies.get(c.text.trim().toLowerCase());
   if (!hit) return;
   // The same word gets one answer a minute in each chat, so two bots cannot talk to each other forever.
-  const key = `${c.chat}|${c.text.trim().toLowerCase()}`; const now = Date.now();
+  const key = `${c.m.me}|${c.chat}|${c.text.trim().toLowerCase()}`; const now = Date.now();
   if (now - (last.get(key) || 0) < 60_000) return;
   if (last.size > 2000) last.clear();
   last.set(key, now);

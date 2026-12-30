@@ -23,7 +23,7 @@ function aiButtons(c) {
     ...(c.isGroup ? [{ text: '📋 Chat සාරාංශය', run: (x) => x.run('summary', '80') }] : []),
   ] });
 }
-const keyOf = (c) => `${c.chat}|${c.userId}`;
+const keyOf = (c) => `${c.m.me}|${c.chat}|${c.userId}`;
 
 cmd({ name: 'ai', alias: ['gemini', 'chatgpt', 'gpt', 'onyx'], react: '🤖', category: 'ai', cooldown: 4, desc: 'AI එකෙන් අහන්න. Photo, voice, PDF එකකට reply කරලත් අහන්න පුළුවන්', usage: 'ai ලංකාවේ උසම කන්ද මොකක්ද?' }, async (c) => {
   const source = c.m.media ? c.m : c.m.quoted;
@@ -64,7 +64,8 @@ cmd({ name: 'summary', alias: ['tldr'], react: '📋', category: 'ai', group: tr
 
 cmd({ name: 'imagine', alias: ['imggen', 'generate', 'aiimage'], react: '🎨', category: 'ai', cooldown: 30, desc: 'AI photo එකක් හදන්න', usage: 'imagine a red dog wearing a hat' }, async (c) => {
   if (!c.q) throw new UserError(`විස්තරයක් දෙන්න. උදා: ${c.config.prefix}imagine sunset over Sigiriya`);
-  const drawn = await heavy(() => drawWithGemini(c.q.slice(0, 1500), c.db));
+  // Only the main bot uses the paid photos.
+  const drawn = !c.state.mini && await heavy(() => drawWithGemini(c.q.slice(0, 1500), c.db));
   if (drawn) return c.send({ image: drawn, caption: `🎨 ${c.q.slice(0, 300)}\n\n${c.config.footer}` }, { quoted: c.m.msg });
   const prompt = encodeURIComponent(c.q.slice(0, 600));
   const key = c.config.pollinationsKey;

@@ -32,15 +32,15 @@ cmd({ ...O, name: 'broadcast', alias: ['bc'], cooldown: 300, desc: '"updates on"
   return c.reply(`📢 Groups ${ok}/${list.length} කට යැව්වා.`);
 });
 
-cmd({ ...O, name: 'setreply', desc: 'Auto reply එකක් දාන්න', usage: 'setreply hi | හායි!' }, (c) => {
+cmd({ ...O, host: true, name: 'setreply', desc: 'Auto reply එකක් දාන්න', usage: 'setreply hi | හායි!' }, (c) => {
   const [word, ...rest] = c.q.split('|'); const text = rest.join('|').trim();
   if (!word?.trim() || !text) throw new UserError('උදා: setreply hi | හායි!');
   const key = word.trim().toLowerCase(); replies.set(key, { ...replies.get(key), text }); saveReplies(); return c.reply(`✅ "${key}" save කළා.`);
 });
-cmd({ ...O, name: 'delreply', desc: 'Auto reply එකක් අයින් කරන්න', usage: 'delreply hi' }, (c) => { const ok = replies.delete(c.q.toLowerCase()); if (ok) saveReplies(); return c.reply(ok ? '✅ අයින් කළා.' : 'එහෙම එකක් නෑ.'); });
+cmd({ ...O, host: true, name: 'delreply', desc: 'Auto reply එකක් අයින් කරන්න', usage: 'delreply hi' }, (c) => { const ok = replies.delete(c.q.toLowerCase()); if (ok) saveReplies(); return c.reply(ok ? '✅ අයින් කළා.' : 'එහෙම එකක් නෑ.'); });
 cmd({ ...O, name: 'replies', desc: 'Auto replies list එක' }, (c) => c.reply(`💬 *Auto replies*\n${[...replies.keys()].join(', ') || '-'}`));
 cmd({ ...O, name: 'backup', desc: 'Settings backup file එක (ඔයාගේ inbox එකට)' }, async (c) => {
   c.db.flush();
   await c.sock.sendMessage(c.m.me, { document: fs.readFileSync(c.db.file), mimetype: 'application/json', fileName: 'onyx-backup.json' }); return c.reply('💾 Bot number එකේ තමන්ගේ chat එකට යැව්වා.');
 });
-cmd({ ...O, name: 'restart', react: '🔄', desc: 'Bot restart කරන්න' }, async (c) => { await c.reply('🔄 Restart වෙනවා...'); c.db.flush(); await sleep(1500); process.exit(1); });
+cmd({ ...O, host: true, name: 'restart', react: '🔄', desc: 'Bot restart කරන්න' }, async (c) => { await c.reply('🔄 Restart වෙනවා...'); c.db.flush(); await sleep(1500); process.exit(1); });
