@@ -286,6 +286,38 @@ test('mcq: broken AI replies are dropped and the right answer follows the mixing
   for (let i = 0; i < 20; i += 1) { const [x] = parseMcq(JSON.stringify([good]), 5); assert.equal(x.options[x.answer], 'c'); }
   assert.equal(parseMcq(JSON.stringify([good, { ...good, answer: 4 }, { ...good, options: ['a', 'a', 'b', 'c'] }, { q: 'x' }]), 5).length, 1); assert.deepEqual(parseMcq('sorry', 5), []); assert.equal(parseMcq('```json\n' + JSON.stringify([good]) + '\n```', 5).length, 1);
 });
+test('imagine: Gemini first with a daily limit, the free service when it cannot', async (tt) => {
+  const { config } = await import('../lib/config.js'); const { allowImages } = await import('../lib/gemini.js'); const real = globalThis.fetch; const urls = []; let mode = 'ok';
+  config.geminiKey = 'test'; config.geminiImagesPerDay = 2; tt.after(() => { globalThis.fetch = real; config.geminiKey = ''; config.geminiImagesPerDay = 10; allowImages(); });
+  const step = (content) => new Response(JSON.stringify({ steps: [{ type: 'thought' }, { type: 'model_output', content }] }));
+  globalThis.fetch = async (u) => {
+    urls.push(String(u)); if (!String(u).includes('googleapis')) return new Response('FREE', { headers: { 'content-type': 'image/jpeg' } });
+    if (mode === 'ok') return step([{ type: 'image', mime_type: 'image/png', data: Buffer.from('GEM').toString('base64') }]);
+    if (mode === 'refuse') return step([{ type: 'text', text: 'no' }]);
+    return new Response('{}', { status: 429 });
+  };
+  const t = setup(); const draw = async () => { t.state.cooldowns.clear(); return t.say('.imagine a cat'); }; const pic = (l) => l.find((x) => x.image)?.image.toString();
+  assert.equal(pic(await draw()), 'GEM'); mode = 'refuse'; const no = await draw(); assert.equal(pic(no), undefined); assert.match(texts(no), /හදන්න බෑ/);
+  assert.equal(pic(await draw()), 'FREE', 'daily limit reached'); assert.ok(!urls.at(-1).includes('googleapis'));
+  const t2 = setup(); mode = 'limit'; const go = async () => { t2.state.cooldowns.clear(); return pic(await t2.say('.imagine a cat')); };
+  assert.equal(await go(), 'FREE'); assert.equal(t2.db.data.imageDay.n, 0); const before = urls.length; assert.equal(await go(), 'FREE'); assert.equal(urls.length, before + 1, 'does not ask Google again at once');
+});
+test('replying to an AI answer continues the talk without a command', async (tt) => {
+  const { config } = await import('../lib/config.js'); config.geminiKey = 'test'; const real = globalThis.fetch; const bodies = [];
+  globalThis.fetch = async (u, o) => { bodies.push(JSON.parse(o.body)); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: `ANSWER${bodies.length}` }] } }] })); };
+  tt.after(() => { globalThis.fetch = real; config.geminiKey = ''; });
+  const t = setup(); await t.say('.ai first question', { from: USER });
+  const id = `s${t.sent.findIndex((x) => /ANSWER1/.test(x.text)) + 1}`;
+  const to = (stanzaId, text) => ({ stanzaId, participant: BOT, quotedMessage: { conversation: text } });
+  assert.match(texts(await t.say('and then?', { from: USER, ctx: to(id, 'ANSWER1') })), /ANSWER2/);
+  assert.equal(bodies[1].contents.length, 3); assert.equal(bodies[1].contents[2].parts[0].text, 'and then?', 'remembered, so not repeated');
+  assert.match(texts(await t.say('2', { from: '333@lid', ctx: to(id, 'ANSWER1') })), /ANSWER3/, 'another person, and a plain number');
+  assert.match(bodies[2].contents[0].parts[0].text, /ANSWER1[^]*2$/, 'told what was replied to');
+  t.state.cooldowns.clear();
+  assert.match(texts(await t.say('mine', { from: BOT, fromMe: true, ctx: to(id, 'ANSWER1') })), /ANSWER4/, 'works from the bot number');
+  assert.equal(texts(await t.say('hello there', { from: USER, ctx: to('other', 'not ai') })), '', 'other bot messages are left alone');
+  assert.equal(bodies.length, 4);
+});
 test('study quiz in a group: anyone can answer, one try each, first correct moves on', async (tt) => {
   const { config } = await import('../lib/config.js'); config.geminiKey = 'test'; const real = globalThis.fetch; let sentBody;
   globalThis.fetch = async (u, o) => { sentBody = JSON.parse(o.body); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify([1, 2].map((i) => ({ q: `Q${i}`, options: ['w', 'x', 'y', 'RIGHT'], answer: 3, why: 'because' }))) }] } }] })); };
