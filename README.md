@@ -14,20 +14,21 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 
 ## Commands
 
-`.menu` ගැහුවාම ඔක්කොම එනවා. `.menu song` වගේ ගැහුවාම ඒ command එක ගැන විස්තර එනවා.
+මතක තියාගන්න ඕන commands ටිකයි. ඒවා ගැහුවාම ඉතිරි දේවල් **buttons** වලින් එනවා. Buttons පේන්නේ නැති phone එකකින් අංකයක් (1, 2, 3) ගැහුවත් හරි.
 
 | | |
 |---|---|
-| 🤖 AI | `ai` (photo, voice, PDF එක්කත්), `transcribe`, `summary`, `imagine`, `chatbot` |
-| 📥 Download | `song`, `video`, `tt`, `ttmp3`, `fb`, `insta`, `pin`, `x`, `gdrive`, `apk` |
-| 🔄 Convert | `sticker`, `take`, `toimg`, `tomp3`, `tovoice`, `tts`, `tr`, `qr`, `logo` |
-| 🔍 Search | `news`, `wiki`, `weather`, `currency`, `define`, `movie`, `tv`, `yts` |
-| 👥 Group | `kick`, `add`, `promote`, `mute`, `tagall`, `hidetag`, `poll`, `warn`, `save`/`note`, `antilink`, `antibad`, `antispam`, `welcome`, `newson` / `newsoff` (auto news) |
-| 🎮 Games | `ttt`, `quiz`, `guess`, `truth`, `dare`, `top`, `hack` |
-| 🧰 Tools | `remind`, `afk`, `calc`, `short`, `password` |
-| 👑 Owner | `mode`, `ban`, `block`, `broadcast`, `setreply`, `backup`, `restart` |
+| 🔥 Main | `menu`, `alive` |
+| 🤖 AI | `ai` (photo, voice, PDF, chatbot, chat සාරාංශ), `imagine` |
+| 📥 Download | `song`, `video`, `dl` (TikTok, Facebook, Instagram, Pinterest, X, Google Drive, YouTube), `apk` |
+| 🔄 Convert | `sticker`, `convert` (photo, MP3, voice), `tts`, `tr`, `qr`, `logo` |
+| 🔍 Search | `news` (auto news on/off), `movie` (movie, TV), `wiki`, `weather`, `currency`, `define` |
+| 👥 Group | `group` (open/close, link, welcome), `protect` (links, නරක වචන, spam), `member` (kick, warn, admin), `tag`, `poll`, `note` |
+| 🎮 Games | `game` (XO, quiz, guess, truth, dare) |
+| 🧰 Tools | `tools` (AFK, password, link), `calc`, `remind` |
+| 👑 Owner | `settings` (mode, auto replies, backup, restart) |
 
-`song`, `video`, `tt`, `fb`, `insta` වගේ ඒවායේ audio / document / quality එක **button** එකකින් තෝරන්න පුළුවන්. Buttons පේන්නේ නැත්නම් අංකය ගැහුවත් හරි.
+`.tt`, `.kick`, `.mute`, `.newson`, `.sticker` වගේ පරණ නම් කෙලින්ම ගැහුවත් වැඩ.
 
 ## Environment variables
 
@@ -69,6 +70,20 @@ Phone එක charge එකේ තියලා, Termux එකේ battery optimiza
 import { cmd } from '../lib/commands.js';
 
 cmd({ name: 'hello', category: 'tools', desc: 'Hello කියන්න' }, (c) => c.reply(`Hello ${c.name}!`));
+```
+
+Buttons එක්ක:
+
+```js
+import { askButtons } from '../lib/buttons.js';
+
+cmd({ name: 'colour', category: 'tools', desc: 'පාටක් තෝරන්න' }, (c) => askButtons(c, {
+  body: 'පාටක් තෝරන්න',
+  choices: [
+    { text: 'රතු', run: (x) => x.reply('❤️') },
+    { text: 'නිල්', run: (x) => x.reply('💙') },
+  ],
+}));
 ```
 
 Test කරන්න `npm test`.
