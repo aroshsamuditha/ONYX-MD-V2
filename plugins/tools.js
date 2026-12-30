@@ -8,7 +8,7 @@ cmd({ name: 'calc', alias: ['math'], category: 'tools', desc: 'ගණන් හ�
 cmd({ name: 'remind', alias: ['reminder', 'mathak'], react: '⏰', category: 'tools', desc: 'මතක් කරන්න', usage: 'remind 30m තේ බොන්න | remind list | remind clear' }, (c) => {
   const [when, ...rest] = c.args; const all = c.db.data.reminders;
   const mine = all.filter((r) => r.user === c.sender && r.chat === c.chat);
-  if (when === 'list') return c.reply(mine.length ? `⏰ *Reminders*\n${mine.map((r) => `▫️ ${r.text} (${runtime((r.at - Date.now()) / 1000)})`).join('\n')}` : 'Reminders නෑ.');
+  if (!when || when === 'list') return c.reply(mine.length ? `⏰ *Reminders*\n${mine.map((r) => `▫️ ${r.text} (${runtime((r.at - Date.now()) / 1000)})`).join('\n')}` : `Reminders නෑ.\nදාන්න: *${c.config.prefix}remind 30m තේ බොන්න*`);
   if (when === 'clear') { c.db.data.reminders = all.filter((r) => !mine.includes(r)); c.db.save(); return c.reply('✅ ඔක්කොම අයින් කළා.'); }
   const ms = parseDuration(when); const text = rest.join(' ') || c.m.quoted?.text;
   if (!ms || !text) throw new UserError('උදා: remind 30m තේ බොන්න  (s, m, h, d)');

@@ -5,10 +5,10 @@ import { UserError } from '../lib/util.js';
 const langOf = (c) => (c.args.some((a) => /^en(glish)?$/i.test(a)) ? 'en' : 'si');
 const names = (lang) => SOURCES[lang].map((s) => s.name).join(', ');
 
-cmd({ name: 'news', alias: ['lankanews', 'puwath'], react: '📰', category: 'search', cooldown: 10, desc: 'අලුත්ම news (සිංහල / English)', usage: 'news | news en' }, async (c) => {
+cmd({ name: 'latestnews', alias: ['lankanews', 'puwath'], react: '📰', category: 'search', cooldown: 10, desc: 'අලුත්ම news (සිංහල / English)', usage: 'latestnews | latestnews en' }, async (c) => {
   const [top, ...rest] = await fetchNews(langOf(c));
   await sendNews(c.sock, c.chat, top, { quoted: c.m.msg });
-  if (rest.length) await c.reply(`📰 *තවත් news*\n\n${rest.slice(0, 6).map((x) => `▫️ *${x.title}*\n${x.source} • ${x.link}`).join('\n\n')}\n\n💡 ඉබේම news එන්න: *${c.config.prefix}newson*`);
+  if (rest.length) await c.reply(`📰 *තවත් news*\n\n${rest.slice(0, 6).map((x) => `▫️ *${x.title}*\n${x.source} • ${x.link}`).join('\n\n')}\n\n💡 ඉබේම news එන්න: *${c.config.prefix}news*`);
 });
 
 /** This chat, or for the owner a WhatsApp channel given by its link. */
@@ -32,7 +32,7 @@ cmd({ name: 'newson', alias: ['autonews'], react: '📰', category: 'group', coo
   if (!Object.values(newsStore(c.db).chats).some((x) => x.lang === lang)) takeNew(c.db, items);
   await sendNews(c.sock, id, items[0]);
   newsStore(c.db).chats[id] = { lang, on: Date.now() }; c.db.save();
-  return c.reply(`✅ *Auto news on* (${lang === 'si' ? 'සිංහල' : 'English'})\n\nඅලුත් news එකක් ආපු ගමන් මේ ${label} එනවා.\n🗞️ ${names(lang)}\n\nනවත්තන්න: *${c.config.prefix}newsoff*`);
+  return c.reply(`✅ *Auto news on* (${lang === 'si' ? 'සිංහල' : 'English'})\n\nඅලුත් news එකක් ආපු ගමන් මේ ${label} එනවා.\n🗞️ ${names(lang)}\n\nනවත්තන්න: *${c.config.prefix}news*`);
 });
 async function off(c) {
   const { id } = await target(c); const { chats } = newsStore(c.db); const had = Boolean(chats[id]);

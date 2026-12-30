@@ -49,7 +49,7 @@ cmd({ name: 'define', alias: ['dict', 'meaning'], react: '📖', category: 'sear
   return c.reply(`📖 *${w.word}* ${w.phonetic || ''}\n\n${w.meanings.slice(0, 3).map((m) => `_${m.partOfSpeech}_\n${m.definitions.slice(0, 2).map((x) => `▫️ ${x.definition}`).join('\n')}`).join('\n\n')}`);
 });
 
-cmd({ name: 'movie', alias: ['film', 'imdb'], react: '🎬', category: 'search', desc: 'Movie එකක විස්තර සහ rating', usage: 'movie Inception' }, async (c) => {
+cmd({ name: 'film', alias: ['imdb'], react: '🎬', category: 'search', desc: 'Movie එකක විස්තර සහ rating', usage: 'film Inception' }, async (c) => {
   const q = need(c, 'Movie එකේ නම දෙන්න.');
   if (!c.config.omdbKey) throw new UserError('මේකට OMDB_API_KEY එකක් ඕන (free): https://www.omdbapi.com/apikey.aspx');
   const m = await getJson(`https://www.omdbapi.com/?t=${q}&apikey=${encodeURIComponent(c.config.omdbKey)}`);

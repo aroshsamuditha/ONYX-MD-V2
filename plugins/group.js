@@ -1,3 +1,4 @@
+import { askButtons } from '../lib/buttons.js';
 import { cmd } from '../lib/commands.js';
 import { tag } from '../lib/message.js';
 import { UserError, sleep } from '../lib/util.js';
@@ -125,9 +126,14 @@ cmd({ category: 'group', group: true, admin: true, name: 'save', desc: 'Note එ
   if (Object.keys(g.notes).length >= 50) throw new UserError('Notes 50ක් තියෙනවා. එකක් අයින් කරන්න.');
   g.notes = { ...g.notes, [name.toLowerCase()]: text.slice(0, 3000) }; c.db.save(); return c.reply(`✅ Save කළා. ${c.config.prefix}note ${name}`);
 });
-cmd({ category: 'group', group: true, name: 'note', alias: ['notes'], desc: 'Save කරපු note එකක්', usage: 'note rules' }, (c) => {
+cmd({ category: 'group', group: true, name: 'note', alias: ['notes'], desc: 'Group එකේ save කරපු notes', usage: 'note | note rules | save rules <text>' }, (c) => {
   const { notes } = c.db.group(c.chat); const name = c.args[0]?.toLowerCase();
-  if (!name) return c.reply(Object.keys(notes).length ? `📒 *Notes*\n${Object.keys(notes).map((n) => `▫️ ${n}`).join('\n')}` : '📒 Notes නෑ.');
+  const all = Object.keys(notes);
+  if (!name) {
+    const how = `Save කරන්න: *${c.config.prefix}save rules <text>*\nමකන්න: *${c.config.prefix}delnote rules*`;
+    if (!all.length) return c.reply(`📒 Notes නෑ.\n\n${how}`);
+    return askButtons(c, { body: `📒 *Notes* (${all.length})${all.length > 10 ? `\n${all.map((n) => `▫️ ${n}`).join('\n')}` : ''}\n\n${how}`, choices: all.slice(0, 10).map((n) => ({ text: n.slice(0, 20), run: (x) => x.run('note', n) })) });
+  }
   if (!Object.hasOwn(notes, name)) throw new UserError('එහෙම note එකක් නෑ.');
   return c.reply(notes[name]);
 });

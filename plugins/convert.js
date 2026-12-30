@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import { askButtons } from '../lib/buttons.js';
 import { cmd } from '../lib/commands.js';
 import { logo, styles } from '../lib/logo.js';
 import { addExif, toMp3, toPng, toSticker, toVoice } from '../lib/media.js';
@@ -72,8 +73,9 @@ async function sendLogo(c, style, text) {
   if (text.length > 24) throw new UserError('අකුරු 24ට අඩු නමක් දෙන්න.');
   await c.send({ image: await heavy(() => logo(style, text)), caption: `✨ ${style}\n${c.config.footer}` }, { quoted: c.m.msg });
 }
-cmd({ name: 'logo', react: '✨', category: 'convert', cooldown: 5, desc: `නමක් logo එකක් කරන්න. Styles: ${styles.join(', ')}`, usage: 'logo neon Arosh' }, (c) => {
-  const [style, ...text] = c.args;
-  if (!styles.includes(style)) return c.reply(`✨ *Logo styles*\n${styles.map((s) => `▫️ ${s}`).join('\n')}\n\nඋදා: ${c.config.prefix}logo neon Arosh`);
-  return sendLogo(c, style, text.join(' '));
+cmd({ name: 'logo', react: '✨', category: 'convert', cooldown: 5, desc: 'නමක් logo එකක් කරන්න. Style එක button එකෙන් තෝරන්න', usage: 'logo Arosh' }, (c) => {
+  if (!c.q) throw new UserError(`නමක් දෙන්න. උදා: ${c.config.prefix}logo Arosh`);
+  if (styles.includes(c.args[0]) && c.args.length > 1) return sendLogo(c, c.args[0], c.args.slice(1).join(' '));
+  const text = c.q; if (text.length > 24) throw new UserError('අකුරු 24ට අඩු නමක් දෙන්න.');
+  return askButtons(c, { body: `✨ *${text}*\n\nStyle එකක් තෝරන්න.`, choices: styles.map((s) => ({ text: s, run: (x) => sendLogo(x, s, text) })) });
 });

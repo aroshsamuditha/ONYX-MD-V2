@@ -1,19 +1,35 @@
+import { askButtons } from '../lib/buttons.js';
 import { cmd, listen } from '../lib/commands.js';
 import { ask, chat, forget } from '../lib/gemini.js';
 import { tag } from '../lib/message.js';
 import { UserError, getBuffer, heavy } from '../lib/util.js';
 
 const LOOK = new Set(['image', 'sticker', 'audio', 'video']);
+function aiButtons(c) {
+  const on = Boolean(c.db.data.chatbot[c.chat]);
+  return askButtons(c, { body: `🤖 *ONYX AI*\n\nප්‍රශ්නයක් අහන්න: *${c.config.prefix}ai ලංකාවේ උසම කන්ද?*\nPhoto, voice, PDF එකකට reply කරලා *${c.config.prefix}ai* ගැහුවත් හරි.\n\nChatbot: *${on ? 'on ✅' : 'off ❌'}*`, choices: [
+    on ? { text: '🔕 Chatbot off', run: (x) => x.run('chatbot', 'off') } : { text: '💬 Chatbot on', run: (x) => x.run('chatbot', 'on') },
+    { text: '🧹 අලුත් කතාවක්', run: (x) => x.run('aireset') },
+    ...(c.isGroup ? [{ text: '📋 Chat සාරාංශය', run: (x) => x.run('summary', '80') }] : []),
+  ] });
+}
 const keyOf = (c) => `${c.chat}|${c.userId}`;
 
 cmd({ name: 'ai', alias: ['gemini', 'chatgpt', 'gpt', 'onyx'], react: '🤖', category: 'ai', cooldown: 4, desc: 'AI එකෙන් අහන්න. Photo, voice, PDF එකකට reply කරලත් අහන්න පුළුවන්', usage: 'ai ලංකාවේ උසම කන්ද මොකක්ද?' }, async (c) => {
   const source = c.m.media ? c.m : c.m.quoted;
+  if (!c.q && ['audio', 'video'].includes(source?.media)) {
+    const { m } = c;
+    return askButtons(c, { body: '🎙️ මේක මොකද කරන්න ඕන?', choices: [
+      { text: '📝 අකුරු කරන්න', run: (x) => x.run('transcribe', '', m) },
+      { text: '🤖 පැහැදිලි කරන්න', run: (x) => x.run('ai', 'මේක කෙටියෙන් පැහැදිලි කරන්න.', m) },
+    ] });
+  }
   const readable = source && (LOOK.has(source.media) || source.mime === 'application/pdf');
   if (readable) {
     const media = { buffer: await source.download(15), mime: source.mime || 'image/webp' };
     return c.reply(await heavy(() => ask(c.q || 'මේක කෙටියෙන් පැහැදිලි කරන්න.', { media })));
   }
-  if (!c.q && !c.m.quoted?.text) throw new UserError(`ප්‍රශ්නයක් අහන්න. උදා: ${c.config.prefix}ai hello`);
+  if (!c.q && !c.m.quoted?.text) return aiButtons(c);
   const question = c.m.quoted?.text ? `"${c.m.quoted.text}"\n\n${c.q || 'මේක පැහැදිලි කරන්න.'}` : c.q;
   return c.reply(await chat(keyOf(c), question));
 });
