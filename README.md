@@ -27,6 +27,8 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 | 🧰 Tools | `remind`, `afk`, `calc`, `short`, `password` |
 | 👑 Owner | `mode`, `ban`, `block`, `broadcast`, `setreply`, `backup`, `restart` |
 
+`song`, `video`, `tt`, `fb`, `insta` වගේ ඒවායේ audio / document / quality එක **button** එකකින් තෝරන්න පුළුවන්. Buttons පේන්නේ නැත්නම් අංකය ගැහුවත් හරි.
+
 ## Environment variables
 
 | නම | විස්තරය |
