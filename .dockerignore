@@ -5,3 +5,6 @@ tmp
 .env
 test
 data/db.json
+data/stickers
+data/models
+data/brand
