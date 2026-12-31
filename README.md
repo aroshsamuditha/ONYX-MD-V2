@@ -20,9 +20,9 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 |---|---|
 | 🔥 Main | `menu`, `alive` |
 | 🤖 AI | `ai` (photo, voice, PDF, උත්තරයකට reply කරලා කතාව දිගටම, chatbot, chat සාරාංශ), `study` (PDF / photo / note එකකින් MCQ quiz, ගණන් විසඳන්න, photo → text), `imagine` |
-| 📥 Download | `song`, `video`, `dl` (TikTok, Facebook, Instagram, Pinterest, X, Google Drive, YouTube), `apk` |
+| 📥 Download | `freemovie` (copyright නැති films, document විදිහට), `song`, `video`, `dl` (TikTok, Facebook, Instagram, Pinterest, X, Google Drive, YouTube), `apk` |
 | 🔄 Convert | `sticker`, `convert` (photo, MP3, voice), `tts`, `tr`, `qr`, `logo` |
-| 🔍 Search | `news` (auto news on/off, ක්‍රීඩා විතරක්, උදේ හවස විතරක්), `movie` (movie, TV), `wiki`, `weather`, `currency`, `define` |
+| 🔍 Search | `news` (auto news on/off, ක්‍රීඩා විතරක්, උදේ හවස විතරක්), `movie` (movie, TV, නිදහස් films), `wiki`, `weather`, `currency`, `define` |
 | 👥 Group | `group` (open/close, link, welcome), `protect` (links, නරක වචන, spam), `member` (kick, warn, admin), `tag`, `poll`, `note`, `schedule` (වෙලාවට ඉබේ messages) |
 | 🎮 Games | `game` (XO, quiz, guess, truth, dare) |
 | 🧰 Tools | `tools` (AFK, password, link), `calc`, `remind` |
@@ -57,6 +57,7 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 | `OMDB_API_KEY` | Optional. `movie` එකට ([free](https://www.omdbapi.com/apikey.aspx)) |
 | `YTDLP_COOKIES` | Optional. YouTube block වුණොත් cookies file එකේ path එක |
 | `MAX_FILE_MB` | Default 60 |
+| `MAX_MOVIE_MB` | `.freemovie` film එකක උපරිම size එක. Default 1000 |
 | `MAX_MINI_BOTS` | Default 5, `0` = off |
 
 ## Host කරන්න
