@@ -13,7 +13,7 @@ hide(
   'tt', 'ttmp3', 'fb', 'insta', 'pin', 'x', 'gdrive', 'yts', // .dl
   'take', 'toimg', 'tomp3', 'tovoice', // .convert
   'latestnews', 'newson', 'newsoff', 'newscheck', 'newsset', // .news
-  'film', 'tv', // .movie
+  'film', 'tv', 'freemovie', // .movie
   'mute', 'unmute', 'grouplink', 'revoke', 'ginfo', 'admins', 'warnings', 'welcome', 'goodbye', 'updates', 'setname', 'setdesc', 'add', 'leave', // .group
   'antilink', 'antibad', 'antispam', // .protect
   'kick', 'promote', 'demote', 'warn', 'unwarn', 'ban', 'unban', 'block', 'unblock', 'del', // .member
@@ -54,9 +54,9 @@ cmd({ name: 'convert', alias: ['cv'], react: '🔄', category: 'convert', desc: 
   return askButtons(c, { body: '🔄 *මොකක් කරන්නද?*', choices });
 });
 
-cmd({ name: 'movie', react: '🎬', category: 'search', desc: 'Movie / TV series විස්තර', usage: 'movie Inception' }, (c) => {
+cmd({ name: 'movie', react: '🎬', category: 'search', desc: 'Movie / TV series විස්තර, නිදහස් films download', usage: 'movie Inception' }, (c) => {
   if (!c.q) throw new UserError('නම දෙන්න. උදා: movie Inception');
-  return askButtons(c, { body: `🔍 *${c.q}*`, choices: [go('🎬 Movie', 'film', c.q), go('📺 TV series', 'tv', c.q)] });
+  return askButtons(c, { body: `🔍 *${c.q}*`, choices: [go('🎬 Movie', 'film', c.q), go('📺 TV series', 'tv', c.q), go('🎞️ නිදහස් films download', 'freemovie', c.q)] });
 });
 
 const toggle = (c, name, label) => { const on = Boolean(c.db.group(c.chat)[name]); return go(`${label} ${on ? 'off' : 'on'}`, name, on ? 'off' : 'on'); };
