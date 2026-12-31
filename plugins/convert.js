@@ -42,6 +42,12 @@ export function splitText(text, max = 180) {
   }
   return line ? [...out, line] : out;
 }
+/** Text → one voice message (Google's voice). */
+export async function speak(text, lang) {
+  const parts = [];
+  for (const p of splitText(text)) parts.push((await getBuffer(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang}&q=${encodeURIComponent(p)}`, { maxMb: 5 })).buffer);
+  return toVoice(Buffer.concat(parts));
+}
 cmd({ name: 'tts', alias: ['say'], react: '🗣️', category: 'convert', cooldown: 6, desc: 'අකුරු කතාවක් කරන්න', usage: 'tts ආයුබෝවන් | tts en hello' }, async (c) => {
   let words = c.args.length ? c.args : (c.m.quoted?.text || '').split(/\s+/).filter(Boolean);
   if (!words.length) throw new UserError('කියවන්න ඕන දේ දෙන්න.');
@@ -49,9 +55,7 @@ cmd({ name: 'tts', alias: ['say'], react: '🗣️', category: 'convert', cooldo
   if (/^(si|en|ta|hi|es|fr|ja|ko|de|it|ru|ar)$/.test(words[0]) && words.length > 1) { [lang] = words; words = words.slice(1); }
   const text = words.join(' ').slice(0, 700);
   lang ||= /[\u0D80-\u0DFF]/.test(text) ? 'si' : /[\u0B80-\u0BFF]/.test(text) ? 'ta' : 'en';
-  const parts = [];
-  for (const p of splitText(text)) parts.push((await getBuffer(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang}&q=${encodeURIComponent(p)}`, { maxMb: 5 })).buffer);
-  await c.send({ audio: await toVoice(Buffer.concat(parts)), mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: c.m.msg });
+  await c.send({ audio: await speak(text, lang), mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: c.m.msg });
 });
 cmd({ name: 'tr', alias: ['translate'], react: '🌐', category: 'convert', desc: 'Translate (default සිංහල). Codes: si ta en hi es fr ja ko', usage: 'tr en මට බඩගිනියි' }, async (c) => {
   let [lang, ...rest] = c.args;

@@ -31,6 +31,7 @@ const docCaption = (c, title) => `📄 ${title}\n\n${c.config.footer}`;
 function sendSong(v, kind) {
   return (c) => heavy(() => withTemp(async (dir) => {
     const data = await fs.readFile(await download(v.url, dir, { audio: true }));
+    c.loader?.step('📤 WhatsApp එකට යවනවා');
     const quoted = { quoted: c.m.msg };
     if (kind === 'document') return c.send({ document: data, mimetype: 'audio/mpeg', fileName: `${safeName(v.title)}.mp3`, caption: docCaption(c, v.title) }, quoted);
     if (kind === 'voice') return c.send({ audio: await toVoice(data), mimetype: 'audio/ogg; codecs=opus', ptt: true }, quoted);
@@ -40,6 +41,7 @@ function sendSong(v, kind) {
 function sendVideo(v, height, asDocument = false) {
   return (c) => heavy(() => withTemp(async (dir) => {
     const data = await fs.readFile(await download(v.url, dir, { height }));
+    c.loader?.step('📤 WhatsApp එකට යවනවා');
     return c.send(asDocument
       ? { document: data, mimetype: 'video/mp4', fileName: `${safeName(v.title)}.mp4`, caption: docCaption(c, v.title) }
       : { video: data, mimetype: 'video/mp4', caption: `🎬 ${v.title}\n\n${c.config.footer}` }, { quoted: c.m.msg });
@@ -74,6 +76,7 @@ function site({ name, alias, hosts, label, react }) {
     const get = (asDocument) => (x) => heavy(() => withTemp(async (dir) => {
       const file = await download(url, dir, { height: 720 });
       const data = await fs.readFile(file); const isVideo = file.endsWith('.mp4'); const quoted = { quoted: x.m.msg };
+      x.loader?.step('📤 WhatsApp එකට යවනවා');
       if (asDocument) return x.send({ document: data, mimetype: isVideo ? 'video/mp4' : 'image/jpeg', fileName: `${name}-onyx.${file.split('.').pop()}`, caption: x.config.footer }, quoted);
       return x.send(isVideo ? { video: data, mimetype: 'video/mp4', caption: x.config.footer } : { image: data, caption: x.config.footer }, quoted);
     }));

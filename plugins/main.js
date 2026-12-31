@@ -3,7 +3,7 @@ import { askButtons } from '../lib/buttons.js';
 import { cmd, findCommand, visible } from '../lib/commands.js';
 import { mb, runtime } from '../lib/util.js';
 
-const TITLES = { main: '🔥 MAIN', ai: '🤖 AI', download: '📥 DOWNLOAD', convert: '🔄 CONVERT', search: '🔍 SEARCH', group: '👥 GROUP', games: '🎮 GAMES', tools: '🧰 TOOLS', owner: '👑 OWNER' };
+const TITLES = { main: '🔥 MAIN', ai: '🤖 AI', edu: '🎓 EDUCATION', studio: '🎨 PAGE STUDIO', download: '📥 DOWNLOAD', convert: '🔄 CONVERT', search: '🔍 SEARCH', lanka: '🇱🇰 LANKA', group: '👥 GROUP', games: '🎮 GAMES & FUN', tools: '🧰 TOOLS', owner: '👑 OWNER' };
 
 cmd({ name: 'menu', alias: ['help', 'list'], react: '👾', category: 'main', desc: 'හැම command එකක්ම', usage: 'menu | menu all | menu song' }, async (c) => {
   const p = c.config.prefix;

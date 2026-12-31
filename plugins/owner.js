@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { cmd } from '../lib/commands.js';
 import { phoneOf } from '../lib/message.js';
+import { addresses } from '../lib/web.js';
 import { UserError, sleep } from '../lib/util.js';
 import { replies, saveReplies } from '../lib/replies.js';
 
@@ -8,6 +9,12 @@ const O = { category: 'owner', owner: true, cooldown: 0 };
 cmd({ ...O, name: 'mode', desc: 'public / private / groups / inbox', usage: 'mode private' }, (c) => {
   if (!['public', 'private', 'groups', 'inbox'].includes(c.args[0])) return c.reply(`⚙️ Mode: *${c.mode}*\n${c.config.prefix}mode public | private | groups | inbox`);
   c.db.data.settings.mode = c.args[0]; c.db.save(); return c.reply(`✅ Mode: *${c.args[0]}*`);
+});
+cmd({ ...O, name: 'web', react: '🌐', desc: 'Settings web page එකේ link එක' }, (c) => {
+  const list = addresses(c.config.port);
+  if (!list.length) throw new UserError(`Bot PC එකේ browser එකෙන් මේක open කරන්න: http://localhost:${c.config.port}`);
+  const home = list[0].startsWith('http:');
+  return c.reply(`🌐 *ONYX settings page*\n\n${list.slice(0, 3).join('\n')}\n\nNumber එක දුන්නම WhatsApp එකට code එකක් එනවා.${home ? '\n\n📶 Phone එකයි bot PC එකයි එකම Wi-Fi එකේ තියෙන්න ඕන.' : ''}`);
 });
 async function person(c) {
   const jid = c.m.mentions[0] || c.m.quoted?.sender || (c.q.replace(/\D/g, '').length > 7 ? `${c.q.replace(/\D/g, '')}@s.whatsapp.net` : !c.isGroup ? c.chat : null);

@@ -13,7 +13,7 @@ hide(
   'tt', 'ttmp3', 'fb', 'insta', 'pin', 'x', 'gdrive', 'yts', // .dl
   'take', 'toimg', 'tomp3', 'tovoice', // .convert
   'latestnews', 'newson', 'newsoff', 'newscheck', 'newsset', // .news
-  'film', 'tv', 'freemovie', // .movie
+  'film', 'tv', // .movie
   'mute', 'unmute', 'grouplink', 'revoke', 'ginfo', 'admins', 'warnings', 'welcome', 'goodbye', 'updates', 'setname', 'setdesc', 'add', 'leave', // .group
   'antilink', 'antibad', 'antispam', // .protect
   'kick', 'promote', 'demote', 'warn', 'unwarn', 'ban', 'unban', 'block', 'unblock', 'del', // .member
@@ -28,7 +28,7 @@ cmd({ name: 'news', react: '📰', category: 'search', desc: 'අලුත්ම
   if (c.args[0]) return c.run({ on: 'newson', off: 'newsoff' }[c.args[0].toLowerCase()] || 'latestnews', c.args.slice(/^(on|off)$/i.test(c.args[0]) ? 1 : 0).join(' '));
   const auto = newsStore(c.db).chats[c.chat];
   return askButtons(c, { body: `📰 *ONYX News*\n\nAuto news: *${mark(auto)}*${auto ? ` (${auto.lang === 'en' ? 'English' : 'සිංහල'})` : ''}\n_Auto news on කළාම අලුත් news ඉබේම එනවා._`, choices: [
-    go('📰 අලුත්ම news', 'latestnews'), go('🌍 English news', 'latestnews', 'en'),
+    go('📰 අලුත්ම news', 'latestnews'), go('🗞️ Site එකක් තෝරන්න', 'newssite'), go('🌍 English news', 'latestnews', 'en'),
     ...(auto ? [go('⚙️ මාතෘකාව / වෙලාව', 'newsset'), go('🔕 Auto news off', 'newsoff')] : [go('🔔 Auto news on', 'newson'), go('🔔 Auto on (English)', 'newson', 'en')]),
   ] });
 });
@@ -62,7 +62,7 @@ cmd({ name: 'movie', react: '🎬', category: 'search', desc: 'Movie / TV series
 const toggle = (c, name, label) => { const on = Boolean(c.db.group(c.chat)[name]); return go(`${label} ${on ? 'off' : 'on'}`, name, on ? 'off' : 'on'); };
 cmd({ name: 'group', alias: ['gc'], group: true, react: '👥', category: 'group', desc: 'Group open/close, link, info, welcome' }, (c) => {
   const g = c.db.group(c.chat); const p = c.config.prefix; const closed = c.meta?.announce;
-  return askButtons(c, { body: `👥 *${c.meta?.subject || 'Group'}*\n\n🔒 ${closed ? 'වහලා' : 'ඇරලා'}\n👋 Welcome: *${mark(g.welcome)}*\n🚪 Goodbye: *${mark(g.goodbye)}*\n📢 Bot updates: *${mark(g.updates)}*\n\n✍️ *${p}add 9477...*  •  *${p}setname <නම>*  •  *${p}setdesc <text>*\n🛡️ Links, spam: *${p}protect*`, choices: [
+  return askButtons(c, { body: `👥 *${c.meta?.subject || 'Group'}*\n\n🔒 ${closed ? 'වහලා' : 'ඇරලා'}\n👋 Welcome: *${mark(g.welcome)}*\n🚪 Goodbye: *${mark(g.goodbye)}*\n📢 Bot updates: *${mark(g.updates)}*\n\n✍️ *${p}add 9477...*  •  *${p}setname <නම>*  •  *${p}setdesc <text>*  •  *${p}setgpp* (photo එකකට reply)\n🛡️ Links, spam: *${p}protect*`, choices: [
     closed ? go('🔓 Group open', 'unmute') : go('🔒 Group close', 'mute'),
     go('🔗 Invite link', 'grouplink'), go('♻️ Link reset', 'revoke'), go('ℹ️ Info', 'ginfo'), go('🛡️ Admins', 'admins'), go('⚠️ Warnings', 'warnings'),
     toggle(c, 'welcome', '👋 Welcome'), toggle(c, 'goodbye', '🚪 Goodbye'), toggle(c, 'updates', '📢 Updates'),
@@ -72,9 +72,10 @@ cmd({ name: 'group', alias: ['gc'], group: true, react: '👥', category: 'group
 
 cmd({ name: 'protect', alias: ['anti'], group: true, admin: true, react: '🛡️', category: 'group', desc: 'Links, නරක වචන, spam නවත්තන්න' }, (c) => {
   const g = c.db.group(c.chat);
-  return askButtons(c, { body: `🛡️ *Group protection*\n\n🔗 Antilink: *${g.antilink}*\n🤬 නරක වචන: *${mark(g.antibad)}*\n🌊 Spam: *${mark(g.antispam)}*\n\n_Bot admin වෙන්න ඕන._`, choices: [
+  return askButtons(c, { body: `🛡️ *Group protection*\n\n🔗 Antilink: *${g.antilink}*\n🤬 නරක වචන: *${mark(g.antibad)}*\n🌊 Spam: *${mark(g.antispam)}*\n🗑️ Delete log: *${mark(g.deleteLog)}*\n\n_Bot admin වෙන්න ඕන._`, choices: [
     ...[['delete', '🔗 Links මකන්න'], ['warn', '🔗 Links warn'], ['kick', '🔗 Links kick'], ['off', '🔗 Antilink off']].filter(([v]) => v !== g.antilink).map(([v, t]) => go(t, 'antilink', v)),
     toggle(c, 'antibad', '🤬 නරක වචන'), toggle(c, 'antispam', '🌊 Antispam'),
+    go(g.deleteLog ? '🗑️ Delete log off' : '🗑️ Delete log on', 'deletelog', g.deleteLog ? 'off' : 'on'),
   ] });
 });
 
@@ -110,7 +111,11 @@ cmd({ name: 'tools', react: '🧰', category: 'tools', desc: 'AFK, password, lin
   ] });
 });
 
-const AUTO = [['autoReply', '💬 Auto reply'], ['autoReact', '😍 Auto react'], ['autoSticker', '🏷️ Auto sticker'], ['autoVoice', '🎙️ Auto voice'], ['autoReadStatus', '👀 Status seen']];
+const AUTO = [['autoReply', '💬 Auto reply'], ['autoReact', '😍 Auto react'], ['autoSticker', '🏷️ Auto sticker'], ['autoVoice', '🎙️ Auto voice'], ['autoReadStatus', '👀 Status seen'], ['loading', '⏳ Loading effect']];
+const UI = { poll: '📊 Poll', button: '🔘 Buttons', number: '🔢 අංක' };
+const uiButtons = (c) => askButtons(c, { body: `🎛️ *Menu පේන විදිහ*\n\nදැන්: *${UI[c.setting('ui')]}*`, choices: Object.entries(UI).map(([k, t]) => ({
+  text: t, run: (x) => { if (!x.isOwner) return null; x.db.data.settings.ui = k; x.db.save(); return x.reply(`✅ Menu එක දැන්: *${t}*`); },
+})) });
 const autoButtons = (c) => askButtons(c, { body: `⚙️ *Auto settings*\n\n${AUTO.map(([k, t]) => `${t}: *${mark(c.setting(k))}*`).join('\n')}`, choices: AUTO.map(([k, t]) => {
   const next = !c.setting(k);
   return { text: `${t} ${next ? 'on' : 'off'}`, run: (x) => { if (!x.isOwner) return null; x.db.data.settings[k] = next; x.db.save(); return x.reply(`✅ ${t}: *${mark(next)}*`); } };
@@ -119,7 +124,7 @@ cmd({ name: 'settings', alias: ['setting', 'panel'], owner: true, react: '⚙️
   const p = c.config.prefix;
   return askButtons(c, { body: `⚙️ *ONYX settings*\n\nMode: *${c.mode}*\n\n💬 *${p}setreply hi | හායි!*  •  *${p}delreply hi*\n📢 *${p}broadcast <message>*`, choices: [
     { text: '🌍 Mode මාරු කරන්න', run: (x) => askButtons(x, { body: `🌍 Mode: *${x.mode}*`, choices: [go('🌍 හැමෝටම', 'mode', 'public'), go('🔒 මට විතරයි', 'mode', 'private'), go('👥 Groups විතරයි', 'mode', 'groups'), go('📥 Inbox විතරයි', 'mode', 'inbox')] }) },
-    { text: '🤖 Auto settings', run: autoButtons },
+    { text: '🤖 Auto settings', run: autoButtons }, { text: '🎛️ Poll / buttons / අංක', run: uiButtons }, go('🌐 Settings web page', 'web'),
     go('💬 Auto replies list', 'replies'), go('💾 Backup', 'backup'),
     { text: '🔄 Restart', run: (x) => askButtons(x, { body: '🔄 Bot එක restart කරන්නද?', choices: [go('✅ ඔව්', 'restart'), { text: '❌ එපා', run: (y) => y.reply('👌 හරි.') }] }) },
   ] });

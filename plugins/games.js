@@ -4,9 +4,9 @@ import { bestMove, draw, winner } from '../lib/ttt.js';
 import { UserError, getJson, pick, sleep } from '../lib/util.js';
 
 const TTL = 5 * 60_000;
-const live = (c) => { const g = c.state.games.get(c.chat); if (g && Date.now() - g.at > TTL) { c.state.games.delete(c.chat); return null; } return g || null; };
-const start = (c, game) => { if (live(c)) throw new UserError(`මේ chat එකේ game එකක් යනවා. ${c.config.prefix}endgame`); c.state.games.set(c.chat, { ...game, at: Date.now() }); };
-const point = (c) => { const u = c.db.user(c.userId); u.score = (u.score || 0) + 1; u.name = c.name; c.db.save(); return u.score; };
+export const live = (c) => { const g = c.state.games.get(c.chat); if (g && Date.now() - g.at > TTL) { c.state.games.delete(c.chat); return null; } return g || null; };
+export const start = (c, game) => { if (live(c)) throw new UserError(`මේ chat එකේ game එකක් යනවා. ${c.config.prefix}endgame`); c.state.games.set(c.chat, { ...game, at: Date.now() }); };
+export const point = (c) => { const u = c.db.user(c.userId); u.score = (u.score || 0) + 1; u.name = c.name; c.db.save(); return u.score; };
 
 cmd({ name: 'ttt', alias: ['tictactoe', 'xo'], react: '❌', category: 'games', desc: 'X-O සෙල්ලම: bot එක්ක හරි යාළුවෙක් එක්ක හරි', usage: 'ttt | ttt @යාළුවා' }, (c) => {
   const other = c.m.mentions[0] || c.m.quoted?.sender || null;

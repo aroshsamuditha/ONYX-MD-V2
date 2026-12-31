@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { askButtons } from '../lib/buttons.js';
 import { cmd } from '../lib/commands.js';
+import { bar } from '../lib/loading.js';
 import { fileUrl, filmDetails, findFilms, saveFile } from '../lib/archive.js';
 import { UserError, createQueue, mb, withTemp } from '../lib/util.js';
 
@@ -30,9 +31,9 @@ const send = (film, file) => async (c) => {
     await one(() => withTemp(async (dir) => {
       const to = path.join(dir, 'film.mp4'); let said = 0; let at = Date.now();
       await saveFile(url, to, { size: file.size, max, onProgress: (p) => {
-        if (p - said < 0.2 || Date.now() - at < 10_000) return;
+        if (p - said < 0.1 || Date.now() - at < 10_000) return;
         said = p; at = Date.now();
-        c.send({ text: `⬇️ *${film.title}*  ${Math.round(p * 100)}%`, edit: note.key }).catch(() => {});
+        c.send({ text: `⬇️ *${film.title}*\n${bar(p)}`, edit: note.key }).catch(() => {});
       } });
       await c.send({ text: `⬆️ *${film.title}* WhatsApp එකට යවනවා...`, edit: note.key }).catch(() => {});
       await c.send({ document: { url: to }, mimetype: 'video/mp4', fileName: `${safeName(film.title)}${file.height ? ` ${file.height}p` : ''}.mp4`, caption: `🎞️ *${film.title}*${film.year ? ` (${film.year})` : ''}\n📚 Internet Archive\n\n${c.config.footer}` }, { quoted: c.m.msg, mediaUploadTimeoutMs: 60 * 60_000 });
@@ -48,11 +49,11 @@ const show = (id) => async (c) => {
   const film = await filmDetails(id);
   if (!film.files.length) throw new UserError('මේකේ MP4 file එකක් නෑ. වෙන එකක් තෝරන්න.');
   const body = `🎞️ *${film.title}*${film.year ? ` (${film.year})` : ''}\n${film.seconds ? `⏰ ${length(film.seconds)}\n` : ''}\n${film.about}\n\n🔗 ${film.page}\n\n📄 Document එකක් විදිහට එවන්නම්. Quality එක තෝරන්න:`;
-  await askButtons(c, { body, image: film.image, choices: film.files.slice(0, 5).map((f) => ({ text: `📥 ${f.height ? `${f.height}p` : 'MP4'} • ${mb(f.size)}`, react: '⬇️', run: send(film, f) })) });
+  await askButtons(c, { body, image: film.image, choices: film.files.slice(0, 5).map((f) => ({ text: `📥 ${f.height ? `${f.height}p` : 'MP4'} • ${mb(f.size)}`, react: '⬇️', loading: false, run: send(film, f) })) });
 };
 
 cmd({ name: 'freemovie', alias: ['freefilm', 'oldmovie'], react: '🎞️', category: 'download', cooldown: 8, desc: 'නිදහස් (copyright නැති) films document එකක් විදිහට', usage: 'freemovie charlie chaplin' }, async (c) => {
   const films = await findFilms(c.q);
   if (!films.length) throw new UserError(`"${c.q}" නමින් නිදහස් film එකක් නෑ. අලුත් films මෙතන නෑ, පරණ ඒවා විතරයි. උදා: ${c.config.prefix}freemovie chaplin`);
-  await askButtons(c, { body: `🎞️ *${c.q ? `නිදහස් films: ${c.q}` : 'ජනප්‍රිය නිදහස් films'}*\n\nනමකින් හොයන්න: *${c.config.prefix}freemovie zombie*`, choices: films.map((f) => ({ text: `${f.title.slice(0, 45)}${f.year && !f.title.includes(f.year) ? ` (${f.year})` : ''}`, run: show(f.id) })) });
+  await askButtons(c, { body: `🎞️ *${c.q ? `නිදහස් films: ${c.q}` : 'ජනප්‍රිය නිදහස් films'}*\n\nනමකින් හොයන්න: *${c.config.prefix}freemovie zombie*`, choices: films.map((f) => ({ text: `${f.title.slice(0, 45)}${f.year && !f.title.includes(f.year) ? ` (${f.year})` : ''}`, loading: '🎞️ විස්තර ගන්නවා', run: show(f.id) })) });
 });

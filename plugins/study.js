@@ -10,7 +10,7 @@ function finish(c, quiz) {
   clearTimeout(quiz.timer); c.state.games.delete(c.chat);
   const rows = [...quiz.scores.values()].sort((a, b) => b.points - a.points);
   for (const r of rows) if (r.points) { const u = c.db.user(r.id); u.score = (u.score || 0) + r.points; u.name = r.name; }
-  c.db.save();
+  quiz.onEnd?.(rows); c.db.save();
   return c.send({ text: `🏁 *Quiz එක ඉවරයි!*\n\n${rows.length ? rows.map((r, i) => `${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} ${r.name}: ${r.points}/${quiz.list.length}`).join('\n') : 'කවුරුත් උත්තර දුන්නේ නෑ.'}` });
 }
 const alive = (c, quiz) => c.state.games.get(c.chat) === quiz;
@@ -41,13 +41,13 @@ async function next(c, quiz) {
   quiz.timer.unref?.();
 }
 
-async function start(c, material, count) {
+export async function start(c, material, count, onEnd = null) {
   const busy = () => { const g = c.state.games.get(c.chat); return g && Date.now() - g.at < 5 * 60_000; };
   if (busy()) throw new UserError(`මේ chat එකේ game එකක් යනවා. ${c.config.prefix}endgame`);
   await c.reply('🧠 ප්‍රශ්න හදනවා...');
   const list = await heavy(async () => makeMcq(await material(), count));
   if (busy()) throw new UserError('මේ අතරේ වෙන game එකක් පටන් ගත්තා.');
-  const quiz = { type: 'mcq', list, i: -1, done: -1, at: Date.now(), scores: new Map(), tried: new Set(), timer: null };
+  const quiz = { type: 'mcq', list, i: -1, done: -1, at: Date.now(), scores: new Map(), tried: new Set(), timer: null, onEnd };
   c.state.games.set(c.chat, quiz);
   await next(c, quiz);
 }
