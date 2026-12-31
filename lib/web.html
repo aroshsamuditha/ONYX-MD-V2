@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="si"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ONYX MD Settings</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1210;--card:#141d1a;--line:#26332e;--text:#e9f2ee;--dim:#97a8a1;--on:#35d08a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,"Noto Sans Sinhala","Iskoola Pota",sans-serif}
+main{max-width:460px;margin:0 auto;padding:28px 16px 90px}
+h1{font-size:24px;margin:0}p{color:var(--dim);margin:4px 0 20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px}label{display:block;margin-bottom:6px}
+input[type=tel],input[type=text]{width:100%;padding:12px;font:inherit;font-size:18px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+button{font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button.main{width:100%;background:var(--on);border-color:var(--on);color:#04150d;font-weight:700}
+button:disabled{opacity:.55}:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick button[aria-pressed=true]{border-color:var(--on);color:var(--on);font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);margin:0;cursor:pointer}.row:first-of-type{border-top:0}
+.row input{width:24px;height:24px;accent-color:var(--on)}
+#say{position:fixed;left:16px;right:16px;bottom:18px;max-width:428px;margin:auto;background:#22302b;border-radius:10px;padding:12px 14px;text-align:center}
+</style></head><body><main>
+<h1>ONYX MD Settings</h1><p id="who">ඔයාගේ bot එක මෙතනින් හදාගන්න.</p>
+<section id="a" hidden><label for="num">WhatsApp number (රටේ code එකත් එක්ක)</label><input id="num" type="tel" inputmode="numeric" placeholder="94771234567" autocomplete="tel"><button class="main" id="send">Code එක එවන්න</button></section>
+<section id="b" hidden><label for="code">WhatsApp එකට ආපු ඉලක්කම් 6</label><input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button class="main" id="login">Login</button></section>
+<div id="c" hidden>
+<section><h2>කාටද bot එක වැඩ?</h2><div class="pick" data-k="mode"><button data-v="public">හැමෝටම</button><button data-v="private">මට විතරයි</button><button data-v="groups">Groups විතරයි</button><button data-v="inbox">Inbox විතරයි</button></div></section>
+<section><h2>තෝරන විදිහ</h2><div class="pick" data-k="ui"><button data-v="poll">Poll</button><button data-v="button">Buttons</button><button data-v="number">අංක</button></div></section>
+<section><h2>On / off</h2>
+<label class="row">Loading effect<input type="checkbox" data-s="loading"></label><label class="row">Auto reply<input type="checkbox" data-s="autoReply"></label><label class="row">Auto react<input type="checkbox" data-s="autoReact"></label><label class="row">Auto sticker<input type="checkbox" data-s="autoSticker"></label><label class="row">Auto voice<input type="checkbox" data-s="autoVoice"></label><label class="row">Status seen<input type="checkbox" data-s="autoReadStatus"></label></section>
+<button id="out">Logout</button></div>
+<div id="say" role="status" hidden></div></main>
+<script>
+const $=(i)=>document.getElementById(i);let hide;
+const say=(t)=>{$('say').textContent=t;$('say').hidden=false;clearTimeout(hide);hide=setTimeout(()=>{$('say').hidden=true},3500)};
+const show=(x)=>['a','b','c'].forEach((k)=>{$(k).hidden=k!==x});
+async function call(route,body){try{const r=await fetch('/api/'+route,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json();if(r.ok)return j;if(r.status===401&&route!=='login'&&!$('c').hidden)show('a');return{fail:j.error}}catch{return{fail:'Bot එකට connect වෙන්න බෑ.'}}}
+function draw(s){$('who').textContent='+'+s.number+(s.main?' · Main bot':' · Mini bot');document.querySelectorAll('.pick').forEach((p)=>p.querySelectorAll('button').forEach((b)=>b.setAttribute('aria-pressed',s[p.dataset.k]===b.dataset.v)));document.querySelectorAll('[data-s]').forEach((x)=>{x.checked=s[x.dataset.s]});show('c')}
+async function load(){const s=await call('settings');s.fail?show('a'):draw(s)}
+async function save(b){const r=await call('settings',b);say(r.fail||'Save වුණා');if(!$('c').hidden)load()}
+async function busy(b,f){b.disabled=true;await f();b.disabled=false}
+$('send').onclick=()=>busy($('send'),async()=>{const r=await call('code',{number:$('num').value});if(r.fail)return say(r.fail);show('b');$('code').focus();say('ඔයාගේ number එකට bot එකක් තියෙනවා නම් code එකක් එයි.')});
+$('login').onclick=()=>busy($('login'),async()=>{const r=await call('login',{number:$('num').value,code:$('code').value});$('code').value='';r.fail?say(r.fail):load()});
+for(const[i,b]of[['num','send'],['code','login']])$(i).onkeydown=(e)=>{if(e.key==='Enter')$(b).click()};
+document.querySelectorAll('.pick button').forEach((b)=>{b.onclick=()=>save({[b.parentNode.dataset.k]:b.dataset.v})});
+document.querySelectorAll('[data-s]').forEach((x)=>{x.onchange=()=>save({[x.dataset.s]:x.checked})});
+$('out').onclick=async()=>{await call('logout',{});show('a')};load();
+</script></body></html>
