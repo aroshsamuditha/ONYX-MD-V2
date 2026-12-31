@@ -14,21 +14,36 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 
 ## Commands
 
-මතක තියාගන්න ඕන commands ටිකයි. ඒවා ගැහුවාම ඉතිරි දේවල් **buttons** වලින් එනවා. Buttons පේන්නේ නැති phone එකකින් අංකයක් (1, 2, 3) ගැහුවත් හරි.
+මතක තියාගන්න ඕන commands ටිකයි. ඒවා ගැහුවාම ඉතිරි දේවල් **poll** එකකින් තෝරන්න පුළුවන්. අංකයක් (1, 2, 3) ගැහුවත් හරි. Poll වෙනුවට buttons හෝ අංක ඕන නම් `.settings`.
 
 | | |
 |---|---|
 | 🔥 Main | `menu`, `alive` |
 | 🤖 AI | `ai` (photo, voice, PDF, උත්තරයකට reply කරලා කතාව දිගටම, chatbot, chat සාරාංශ), `study` (PDF / photo / note එකකින් MCQ quiz, ගණන් විසඳන්න, photo → text), `imagine` |
 | 📥 Download | `freemovie` (copyright නැති films, document විදිහට), `song`, `video`, `dl` (TikTok, Facebook, Instagram, Pinterest, X, Google Drive, YouTube), `apk` |
-| 🔄 Convert | `sticker`, `convert` (photo, MP3, voice), `tts`, `tr`, `qr`, `logo` |
-| 🔍 Search | `news` (auto news on/off, ක්‍රීඩා විතරක්, උදේ හවස විතරක්), `movie` (movie, TV, නිදහස් films), `wiki`, `weather`, `currency`, `define` |
-| 👥 Group | `group` (open/close, link, welcome), `protect` (links, නරක වචන, spam), `member` (kick, warn, admin), `tag`, `poll`, `note`, `schedule` (වෙලාවට ඉබේ messages) |
+| 🔄 Convert | `sticker`, `pstick` (තමන්ගේ sticker එකතුව), `convert` (photo, MP3, voice), `tts`, `tr`, `qr`, `logo` |
+| 🔍 Search | `news` (site එකක් තෝරන්න, auto news on/off, ක්‍රීඩා විතරක්, උදේ හවස විතරක්), `movie` (movie, TV, නිදහස් films), `wiki`, `weather`, `currency`, `define` |
+| 👥 Group | `group` (open/close, link, welcome), `protect` (links, නරක වචන, spam, delete log), `member` (kick, warn, admin), `tag`, `poll`, `note`, `schedule` (වෙලාවට ඉබේ messages) |
+| 🇱🇰 Lanka | `lanka`: `today` (උදේ message), `cricket` (auto on කළාම toss, wickets, 50/100, ප්‍රතිඵලය ඉබේම), `fuel`, `gold`, `holiday`, `alert` (ගංවතුර, අනතුරු ඇඟවීම්), `alerts` (ඉබේ එවන්න) |
+| 🎉 Group fun | `groupfun`: `birthday`, `rank`, `split` (වියදම් බෙදන්න), `giveaway` |
+| 😂 Fun | `fun`: `roast` (කැමති අයව විතරයි), `ship`, `meme`, `voicefx`, `emojimovie`, `horapolis`, `wyr`, `fortune` |
+| 🎓 Edu | `edu`: `exam`, `dailyquiz`, `flashcard`, `word`, `essay`, `explain`, `studytimer`, `graph`, `periodic` |
+| 🎨 Page studio | `studio`: `hook`, `script`, `caption`, `answers` (comment උත්තර), `ideas`, `plan`, `cover`, `resize`, `watermark`, `removebg`, `quote`, `subtitle` |
 | 🎮 Games | `game` (XO, quiz, guess, truth, dare) |
 | 🧰 Tools | `tools` (AFK, password, link), `calc`, `remind` |
-| 👑 Owner | `settings` (mode, auto replies, backup, restart) |
+| 👑 Owner | `settings` (mode, poll / buttons, auto replies, web page, backup, restart), `setpp` (crop නොකර profile photo) |
 
-`.tt`, `.kick`, `.mute`, `.newson`, `.sticker` වගේ පරණ නම් කෙලින්ම ගැහුවත් වැඩ.
+`.tt`, `.kick`, `.mute`, `.newson`, `.sticker` වගේ පරණ නම් කෙලින්ම ගැහුවත් වැඩ. එක news site එකක අන්තිම news එකට: `.hiru`, `.derana`, `.bbc`, `.lankadeepa`, `.divaina`, `.newswire` (`.hiru en`, `.derana en` English).
+
+## Data එන තැන්
+
+තෙල්: Ceypetco site එක. රත්තරන්: gold-api.com ලෝක මිල × open.er-api.com. නිවාඩු: [Dilshan-H/srilanka-holidays](https://github.com/Dilshan-H/srilanka-holidays). ගංගා මට්ටම්: වාරිමාර්ග දෙපාර්තමේන්තුව, [nuuuwan/lk_irrigation](https://github.com/nuuuwan/lk_irrigation) හරහා. Cricket: ESPN. ඒවා නැවතුණොත් ඒ command එක විතරයි වැඩ නොකරන්නේ. හදිසි අවස්ථාවකදී bot එක විතරක් විශ්වාස කරන්න එපා: 117.
+
+`removebg` එකට `npm install --no-save onnxruntime-node` ඕන (300 MB විතර). Photo එක කිසිම server එකකට යන්නේ නෑ.
+
+## Settings page
+
+`.web` ගැහුවම link එක එනවා. Number එක දීලා WhatsApp එකට එන code එකෙන් login වෙන්න. PC එකේ run වෙනවා නම් phone එකයි PC එකයි එකම Wi-Fi එකේ තියෙන්න ඕන. Mini bot කෙනෙක්ට වෙනස් කරන්න පුළුවන් තමන්ගේ bot එක විතරයි.
 
 ## Mini bots
 
@@ -48,6 +63,9 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 | `PREFIX` | Default `.` |
 | `MODE` | `public`, `private`, `groups`, `inbox` |
 | `AUTO_READ_STATUS`, `AUTO_REPLY`, `AUTO_REACT`, `AUTO_STICKER`, `AUTO_VOICE` | `true` / `false` |
+| `UI_TYPE` | `poll` (default), `button`, `number` |
+| `LOADING` | Loading effect එක. `true` / `false` |
+| `PUBLIC_URL` | Optional. Settings page එකේ public address එක, `.web` එකේ පෙන්නන්න |
 | `GEMINI_API_KEY` | [Free key](https://aistudio.google.com/apikey). AI commands වලට ඕන |
 | `GEMINI_MODEL` | Default `gemini-3.8-flash` |
 | `GEMINI_IMAGES_PER_DAY` | `.imagine` එකට දවසකට Gemini photos ගාණ. Default 10, `0` = off. Google එකේ billing on නම් විතරයි වැඩ (photo එකකට $0.034 විතර), නැත්නම් free service එකෙන් හැදෙනවා |
