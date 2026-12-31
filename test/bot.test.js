@@ -189,6 +189,31 @@ test('mini bots: only for the number that asks, private at first, quiet near the
   t.state.minis = new Minis({ main: t.state, root, jobs: false, pairMs: 30, start: async (o) => { await o.onCode('ABCDEFGH'); } });
   await assert.rejects(t.state.minis.link('94771234567', () => {}), /වෙලාව/); assert.equal(fs.existsSync(path.join(root, '94771234567')), false); assert.equal(t.state.minis.list.size, 0);
 });
+test('free films: false "public domain" labels are refused, and qualities are sorted', async () => {
+  const { isFree, qualities } = await import('../lib/archive.js'); const films = ['feature_films']; const pd = 'http://creativecommons.org/licenses/publicdomain/'; const mark = 'http://creativecommons.org/publicdomain/mark/1.0/';
+  const ok = (m) => isFree({ identifier: 'x', collection: films, ...m });
+  assert.ok(ok({ title: 'The Tramp', year: '1915' })); assert.ok(ok({ title: 'Night of the Living Dead', year: '1968', licenseurl: pd })); assert.ok(isFree({ identifier: 'Sintel', title: 'Sintel', year: '2010' }));
+  assert.ok(!ok({ title: 'Rockstar ( 2011)', year: '2011', licenseurl: pd })); assert.ok(!ok({ title: 'Toy Story (1995)', year: '1920', licenseurl: pd }), 'a false year does not help');
+  assert.ok(!ok({ title: 'Something', licenseurl: pd }), 'no year'); assert.ok(!ok({ title: 'Something', year: '1955', licenseurl: mark })); assert.ok(!ok({ title: 'Old', year: '1915', collection: ['opensource_movies'] }));
+  const f = (name, size, height, length) => ({ name, size: String(size), height: String(height), length });
+  assert.deepEqual(qualities([f('a.mp4', 900, 1080, '5000'), f('b.mp4', 500, 480, '1:23:20'), f('c.mp4', 600, 360, '5000'), f('d.mp4', 200, 240, '4990'), f('clip.mp4', 5, 720, '60'), f('e.mkv', 1, 480, '5000')]).map((x) => x.name), ['a.mp4', 'b.mp4', 'd.mp4']);
+});
+test('free films: choose, choose the quality, get a document; too big gives the link; daily limit', async (tt) => {
+  const real = globalThis.fetch; tt.after(() => { globalThis.fetch = real; }); const { config } = await import('../lib/config.js'); config.maxMovieMb = 1; tt.after(() => { config.maxMovieMb = 1000; });
+  const doc = { identifier: 'tramp', title: 'The Tramp', year: '1915', collection: ['silent_films'] }; let cut = false;
+  globalThis.fetch = async (u) => {
+    u = String(u); if (u.includes('advancedsearch')) return Response.json({ response: { docs: u.includes('tramp') ? [doc, { ...doc, identifier: 'bad', title: 'New (2020)' }] : [] } });
+    if (u.includes('/metadata/')) return Response.json({ metadata: { ...doc, description: 'A <b>film</b>' }, files: [{ name: 'big.mp4', size: '5000000', height: '720', length: '100' }, { name: 'my film.mp4', size: '4', height: '480', length: '100' }] });
+    assert.match(u, /download\/tramp\/my%20film\.mp4$/); return new Response(cut ? 'DA' : 'DATA');
+  };
+  const t = setup(); let file; const plainSend = t.sock.sendMessage; t.sock.sendMessage = async (to, x) => { if (x.document) file = fs.readFileSync(x.document.url, 'utf8'); return plainSend(to, x); };
+  assert.match(texts(await t.say('.freemovie toy story')), /නිදහස් film එකක් නෑ/); t.state.cooldowns.clear();
+  assert.equal(buttons(await t.say('.freemovie tramp')).length, 1); const q = await t.say('1'); assert.match(texts(q), /A film/); const b = buttons(q); assert.match(b[1].text, /480p/);
+  const press = async (i) => { t.sent.length = 0; await tap(t, b[i].id, USER); return t.sent; };
+  assert.match(texts(await press(0)), /ලොකු වැඩියි[^]*download\/tramp\/big\.mp4/);
+  const got = (await press(1)).find((x) => x.document); assert.equal(file, 'DATA'); assert.equal(got.mimetype, 'video/mp4'); assert.match(got.fileName, /^The Tramp 480p\.mp4$/); assert.ok(!fs.existsSync(got.document.url), 'temp file removed');
+  cut = true; assert.match(texts(await press(1)), /නතර වුණා[^]*https/); cut = false; await press(1); await press(1); assert.match(texts(await press(1)), /දවසකට films 3/);
+});
 test('cooldown: a wrong try does not block the next one, and a long wait is said in words', async () => {
   const t = setup(); await t.say('.imagine'); const k = [...t.state.cooldowns.keys()].find((x) => x.endsWith(':imagine')); assert.ok(t.state.cooldowns.get(k) - Date.now() <= 2000);
   t.state.cooldowns.set(k, Date.now() + 20000); const a = await t.say('.imagine cat'); assert.match(texts(a), /තත්පර 20කින්/);
