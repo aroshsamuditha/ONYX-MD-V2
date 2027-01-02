@@ -732,9 +732,8 @@ esac
   try {
     const t = setup(); const song = buttons(await t.say('.song lelena'));
     const start = t.sent.length; await tap(t, song[0].id, USER);
-    const list = t.sent.slice(start); assert.match(texts(list), /SoundCloud/); assert.doesNotMatch(texts(list), /❌/);
-    const picks = buttons(list); assert.equal(picks.length, 2); assert.match(picks[0].text, /3:12 Lelena/);
-    const from = t.sent.length; await tap(t, picks[0].id, USER); assert.ok(t.sent.slice(from).some((x) => x.audio));
+    const list = t.sent.slice(start); assert.doesNotMatch(texts(list), /❌/);
+    assert.ok(list.some((x) => x.audio), 'the same recording comes at once'); assert.equal(buttons(list), undefined);
     assert.ok(y.youtubeBlocked());
     const video = buttons(await t.say('.video lelena', { from: '7@lid' })); const at = t.sent.length; await tap(t, video[0].id, '7@lid');
     assert.match(texts(t.sent.slice(at)), /YouTube එක මේ server එකට videos දෙන්නේ නෑ/);
@@ -748,4 +747,17 @@ test('the self-check reports each failure and never stops halfway', async () => 
   const { report, selftest } = await import('../lib/selftest.js');
   const jobs = await selftest({ limit: 50, tests: [['G', [['good', async () => {}], ['bad', async () => { throw new Error('boom\nsecret'); }], ['slow', () => new Promise((r) => { setTimeout(r, 500).unref?.(); })]]]] });
   const out = report(jobs); assert.match(out, /1\/3/); assert.match(out, /✅ good/); assert.match(out, /❌ bad\n {5}boom/); assert.doesNotMatch(out, /secret/); assert.match(out, /❌ slow/);
+});
+
+test('the download service is used once when a site refuses, and bad answers become clear errors', async () => {
+  const { config } = await import('../lib/config.js'); const { apiDownload } = await import('../lib/dlapi.js'); const y = await import('../lib/ytdlp.js');
+  const real = globalThis.fetch; const calls = []; const key = config.downloadApiKey; let first = { success: true, progress_url: 'https://p.savenow.to/progress' }; let file = ['audio/mpeg', 'x'.repeat(2000)];
+  globalThis.fetch = async (u) => { const s = String(u); calls.push(s); if (s.includes('/download?')) return Response.json(first); if (s.endsWith('/progress')) return Response.json(calls.length < 3 ? { progress: 300 } : { progress: 1000, success: 1, download_url: 'https://cdn.example/f.mp3' }); return new Response(file[1], { headers: { 'content-type': file[0] } }); };
+  config.downloadApiKey = 'k'; y.setBlocked(true); const d = fs.mkdtempSync(path.join(dir, 'api-'));
+  try {
+    const out = await y.download('https://www.youtube.com/watch?v=aaaaaaaaaaa', d, { audio: true, pause: 1 });
+    assert.match(out, /file\.mp3$/); assert.equal(calls.filter((c) => c.includes('/download?')).length, 1); assert.match(calls[0], /format=mp3/);
+    file = ['text/html', '<html>'.repeat(400)]; await assert.rejects(apiDownload('https://youtu.be/a', d, { pause: 1 }), /බැරි වුණා/);
+    first = { success: false, error_code: 'insufficient_balance' }; await assert.rejects(apiDownload('https://youtu.be/a', d, {}), /balance/);
+  } finally { globalThis.fetch = real; config.downloadApiKey = key; y.setBlocked(false); }
 });
