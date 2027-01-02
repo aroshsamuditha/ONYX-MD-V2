@@ -18,6 +18,11 @@ if [ ! -d node_modules ] || [ "$(cat node_modules/.onyx-lock 2>/dev/null)" != "$
   npm ci --omit=dev --no-audit --no-fund || { echo "❌ npm install fail. Internet එකයි disk එකයි බලන්න."; exit 1; }
   echo "$lock" > node_modules/.onyx-lock
 fi
+# For .removebg. The bot works without it, so an error here is not fatal.
+if [ ! -d node_modules/onnxruntime-node ]; then
+  echo "✂️ removebg install වෙනවා..."
+  ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm install --no-save --no-audit --no-fund onnxruntime-node@1.31.1 >/dev/null 2>&1 || echo "⚠️ removebg install වුණේ නෑ."
+fi
 
 mkdir -p bin tmp data auth
 rm -rf tmp/onyx-*
