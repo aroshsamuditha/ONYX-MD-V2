@@ -79,6 +79,16 @@
             "field_type": "text"
         },
         {
+            "name": "Download API key",
+            "description": "YouTube මේ server එක block කළාම පාවිච්චි වෙන key එක (video-download-api.com). හිස්ව තියන්නත් පුළුවන්.",
+            "env_variable": "DOWNLOAD_API_KEY",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:200",
+            "field_type": "text"
+        },
+        {
             "name": "Mini bots",
             "description": ".connect එකෙන් හදන්න පුළුවන් mini bots ගාණ. 0 = off",
             "env_variable": "MAX_MINI_BOTS",

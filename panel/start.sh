@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.." || exit 1
 
 # An empty box in the panel means "not set", so a value in .env still counts.
-for name in SESSION_ID OWNER_NUM PREFIX MODE GEMINI_API_KEY OMDB_API_KEY MAX_MINI_BOTS MAX_FILE_MB; do
+for name in SESSION_ID OWNER_NUM PREFIX MODE GEMINI_API_KEY DOWNLOAD_API_KEY OMDB_API_KEY MAX_MINI_BOTS MAX_FILE_MB; do
   [ -n "${!name}" ] || unset "$name"
 done
 

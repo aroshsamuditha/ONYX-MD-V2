@@ -22,6 +22,7 @@ const egg = {
     v('Mode', 'MODE', 'public, private, groups, inbox', 'public', 'required|string|in:public,private,groups,inbox'),
     v('Prefix', 'PREFIX', 'Command එකට කලින් ලකුණ', '.', 'required|string|max:3'),
     v('Gemini API key', 'GEMINI_API_KEY', 'AI commands වලට. Free: https://aistudio.google.com/apikey', '', 'nullable|string|max:200'),
+    v('Download API key', 'DOWNLOAD_API_KEY', 'YouTube මේ server එක block කළාම පාවිච්චි වෙන key එක (video-download-api.com). හිස්ව තියන්නත් පුළුවන්.', '', 'nullable|string|max:200'),
     v('Mini bots', 'MAX_MINI_BOTS', '.connect එකෙන් හදන්න පුළුවන් mini bots ගාණ. 0 = off', '5', 'required|integer|min:0|max:50'),
     v('Max file MB', 'MAX_FILE_MB', 'Download එකක උපරිම size එක', '60', 'required|integer|min:5|max:2000'),
     v('Auto update', 'AUTO_UPDATE', '1 = start වෙද්දී GitHub එකෙන් අලුත් version එක ගන්නවා, 0 = නෑ', '1', 'required|boolean'),
