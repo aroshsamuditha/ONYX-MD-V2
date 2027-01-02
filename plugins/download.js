@@ -3,7 +3,7 @@ import { askButtons } from '../lib/buttons.js';
 import { cmd } from '../lib/commands.js';
 import { toVoice } from '../lib/media.js';
 import { UserError, getBuffer, getJson, heavy, linkFrom, mb, withTemp } from '../lib/util.js';
-import { download, search } from '../lib/ytdlp.js';
+import { BlockedError, download, search, searchTracks, youtubeBlocked } from '../lib/ytdlp.js';
 
 const YT = ['youtube.com', 'youtu.be'];
 const quotedText = (c) => `${c.q} ${c.m.quoted?.text || ''}`;
@@ -27,8 +27,29 @@ const info = (v, icon) => `${icon} *${v.title}*\n👤 ${v.author || '-'}\n${v.ti
 const checkLength = (v) => { if (v.seconds > 3600) throw new UserError('පැයකට වඩා දිග ඒවා download කරන්න බෑ.'); };
 const docCaption = (c, title) => `📄 ${title}\n\n${c.config.footer}`;
 
+/** When YouTube refuses this server: the same song on SoundCloud. The person chooses, because covers and remixes are there too. */
+async function fromSoundCloud(c, v, kind) {
+  c.loader?.step('🔎 SoundCloud එකේ හොයනවා');
+  const clean = v.title.replace(/[([【][^)\]】]*[)\]】]|\b(official|video|audio|lyrics?|music|hd|4k|mv)\b|[|•]/gi, ' ').replace(/\s+/g, ' ').trim();
+  let tracks = await searchTracks(clean || v.title, v);
+  if (!tracks.length && c.q && !/https?:/.test(c.q)) tracks = await searchTracks(c.q, v);
+  if (!tracks.length) throw new UserError('YouTube එක මේ server එකට සින්දු දෙන්නේ නෑ. SoundCloud එකෙත් මේක නෑ. වෙන නමකින් try කරන්න.');
+  return askButtons(c, { body: `🟠 *SoundCloud*\n\nYouTube එක මේ server එකට දෙන්නේ නෑ, ඒ නිසා SoundCloud එකෙන්. ඕන එක තෝරන්න:\n🔎 ${clean || v.title}`, choices: tracks.slice(0, 6).map((t) => (
+    { text: `${t.timestamp} ${t.title}`.slice(0, 70), react: '⬇️', run: sendSong(t, kind) })) });
+}
+const isYouTube = (v) => YT.some((h) => v.url.includes(h));
+
 /** kind: audio, document or voice */
 function sendSong(v, kind) {
+  return async (c) => {
+    if (isYouTube(v) && youtubeBlocked()) return fromSoundCloud(c, v, kind);
+    try { return await getSong(v, kind)(c); } catch (e) {
+      if (e instanceof BlockedError && isYouTube(v)) return fromSoundCloud(c, v, kind);
+      throw e;
+    }
+  };
+}
+function getSong(v, kind) {
   return (c) => heavy(() => withTemp(async (dir) => {
     const data = await fs.readFile(await download(v.url, dir, { audio: true }));
     c.loader?.step('📤 WhatsApp එකට යවනවා');
@@ -39,6 +60,20 @@ function sendSong(v, kind) {
   }));
 }
 function sendVideo(v, height, asDocument = false) {
+  return async (c) => {
+    try {
+      if (youtubeBlocked()) throw new BlockedError();
+      return await getVideo(v, height, asDocument)(c);
+    } catch (e) {
+      if (!(e instanceof BlockedError)) throw e;
+      return askButtons(c, { body: `🎬 *${v.title}*\n\n⚠️ YouTube එක මේ server එකට videos දෙන්නේ නෑ. Video එක බලන්න: ${v.url}\n\nසින්දුවක් නම් audio එක SoundCloud එකෙන් හොයන්න පුළුවන්.`, choices: [
+        { text: '🎵 Audio එක හොයන්න', react: '🔎', run: (x) => fromSoundCloud(x, v, 'audio') },
+        { text: '👌 හරි', run: () => null },
+      ] });
+    }
+  };
+}
+function getVideo(v, height, asDocument) {
   return (c) => heavy(() => withTemp(async (dir) => {
     const data = await fs.readFile(await download(v.url, dir, { height }));
     c.loader?.step('📤 WhatsApp එකට යවනවා');

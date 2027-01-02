@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { cmd } from '../lib/commands.js';
 import { phoneOf } from '../lib/message.js';
 import { addresses } from '../lib/web.js';
+import { report, selftest } from '../lib/selftest.js';
 import { UserError, sleep } from '../lib/util.js';
 import { replies, saveReplies } from '../lib/replies.js';
 
@@ -16,6 +17,7 @@ cmd({ ...O, name: 'web', react: '🌐', desc: 'Settings web page එකේ link 
   const home = list[0].startsWith('http:');
   return c.reply(`🌐 *ONYX settings page*\n\n${list.slice(0, 3).join('\n')}\n\nNumber එක දුන්නම WhatsApp එකට code එකක් එනවා.${home ? '\n\n📶 Phone එකයි bot PC එකයි එකම Wi-Fi එකේ තියෙන්න ඕන.' : ''}`);
 });
+cmd({ ...O, name: 'check', alias: ['checkall', 'selftest'], react: '🩺', cooldown: 60, desc: 'Downloads, news, AI ඔක්කොම වැඩද කියලා check කරන්න' }, async (c) => c.reply(report(await selftest({ onDone: (j, n, all) => c.loader?.step(`🩺 Check කරනවා ${n}/${all}`) }))));
 async function person(c) {
   const jid = c.m.mentions[0] || c.m.quoted?.sender || (c.q.replace(/\D/g, '').length > 7 ? `${c.q.replace(/\D/g, '')}@s.whatsapp.net` : !c.isGroup ? c.chat : null);
   if (!jid) throw new UserError('කෙනෙක්ව mention කරන්න, reply කරන්න, නැත්නම් number එක දෙන්න.');
