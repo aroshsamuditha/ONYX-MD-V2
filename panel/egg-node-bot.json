@@ -1,0 +1,52 @@
+{
+    "_comment": "Made by panel/build-egg.mjs",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2027-01-02T00:00:00+05:30",
+    "name": "Node.js Bot",
+    "author": "onyx@example.com",
+    "description": "වෙනත් ඕනම Node.js bot එකක්",
+    "features": null,
+    "docker_images": {
+        "Node.js 22": "ghcr.io/ptero-eggs/yolks:nodejs_22"
+    },
+    "file_denylist": [],
+    "startup": "if [ -f package.json ] && [ ! -d node_modules ]; then npm install --no-audit --no-fund; fi; node {{MAIN_FILE}}",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"Node.js Version\"}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\nset -e\nmkdir -p /mnt/server && cd /mnt/server\n[ -n \"$GIT_REPO\" ] || { echo \"No repo given: upload the files in the File Manager.\"; exit 0; }\n[ -z \"$(ls -A)\" ] || { echo \"The folder is not empty, so nothing was changed.\"; exit 0; }\napt-get update -qq && apt-get install -y -qq git ca-certificates >/dev/null\ngit clone -q --depth 1 -- \"$GIT_REPO\" .\n",
+            "container": "ghcr.io/ptero-eggs/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Git repo",
+            "description": "Public GitHub repo එකක link එක. හිස් නම් files අතින් upload කරන්න.",
+            "env_variable": "GIT_REPO",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|url",
+            "field_type": "text"
+        },
+        {
+            "name": "Main file",
+            "description": "Start වෙන file එක",
+            "env_variable": "MAIN_FILE",
+            "default_value": "index.js",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|regex:/^[\\w.\\/-]+$/",
+            "field_type": "text"
+        }
+    ]
+}

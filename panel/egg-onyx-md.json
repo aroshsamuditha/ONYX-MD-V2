@@ -1,0 +1,132 @@
+{
+    "_comment": "Made by panel/build-egg.mjs",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2027-01-02T00:00:00+05:30",
+    "name": "ONYX MD",
+    "author": "onyx@example.com",
+    "description": "ONYX MD WhatsApp bot by Arosh Samuditha",
+    "features": null,
+    "docker_images": {
+        "Node.js 22": "ghcr.io/ptero-eggs/yolks:nodejs_22"
+    },
+    "file_denylist": [],
+    "startup": "bash panel/start.sh",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"Settings page:\"}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# Runs once in the installer container. The bot's own folder is /mnt/server.\nset -e\napt-get update -qq\napt-get install -y -qq git ca-certificates fonts-noto-core fonts-dejavu-core >/dev/null\nmkdir -p /mnt/server && cd /mnt/server\ngit config --global --add safe.directory /mnt/server\nREPO=\"${GIT_REPO:-https://github.com/aroshsamuditha/ONYX-MD-V2}\"\n# Works in a folder that already holds auth, data or .env: those are not in the repo, so they stay.\n[ -d .git ] || git init -q -b main\ngit remote remove origin 2>/dev/null || true\ngit remote add origin \"$REPO\"\ngit fetch -q --depth 1 origin main\ngit reset -q --hard origin/main\ngit branch -q --set-upstream-to=origin/main main\nmkdir -p .fonts\nfind /usr/share/fonts -name 'NotoSansSinhala-*.ttf' -o -name 'NotoSans-*.ttf' -o -name 'NotoSansTamil-*.ttf' -o -name 'DejaVuSans*.ttf' | xargs -I{} cp {} .fonts/\necho \"✅ ONYX MD installed\"\n",
+            "container": "ghcr.io/ptero-eggs/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "SESSION_ID",
+            "description": "Pair site එකෙන් ගත්ත Session ID එක. කාටවත් දෙන්න එපා.",
+            "env_variable": "SESSION_ID",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:60000",
+            "field_type": "text"
+        },
+        {
+            "name": "Owner number",
+            "description": "ඔයාගේ number එක, 94 එක්ක. උදා: 94771234567. කීපයක් නම් කොමාවෙන්.",
+            "env_variable": "OWNER_NUM",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:200",
+            "field_type": "text"
+        },
+        {
+            "name": "Mode",
+            "description": "public, private, groups, inbox",
+            "env_variable": "MODE",
+            "default_value": "public",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:public,private,groups,inbox",
+            "field_type": "text"
+        },
+        {
+            "name": "Prefix",
+            "description": "Command එකට කලින් ලකුණ",
+            "env_variable": "PREFIX",
+            "default_value": ".",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:3",
+            "field_type": "text"
+        },
+        {
+            "name": "Gemini API key",
+            "description": "AI commands වලට. Free: https://aistudio.google.com/apikey",
+            "env_variable": "GEMINI_API_KEY",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:200",
+            "field_type": "text"
+        },
+        {
+            "name": "Mini bots",
+            "description": ".connect එකෙන් හදන්න පුළුවන් mini bots ගාණ. 0 = off",
+            "env_variable": "MAX_MINI_BOTS",
+            "default_value": "5",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|min:0|max:50",
+            "field_type": "text"
+        },
+        {
+            "name": "Max file MB",
+            "description": "Download එකක උපරිම size එක",
+            "env_variable": "MAX_FILE_MB",
+            "default_value": "60",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|min:5|max:2000",
+            "field_type": "text"
+        },
+        {
+            "name": "Auto update",
+            "description": "1 = start වෙද්දී GitHub එකෙන් අලුත් version එක ගන්නවා, 0 = නෑ",
+            "env_variable": "AUTO_UPDATE",
+            "default_value": "1",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Git repo",
+            "description": "Bot එක ගන්න GitHub repo එක",
+            "env_variable": "GIT_REPO",
+            "default_value": "https://github.com/aroshsamuditha/ONYX-MD-V2",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|url",
+            "field_type": "text"
+        },
+        {
+            "name": "Panel host",
+            "description": ".web link එකට පාවිච්චි වෙන node domain එක",
+            "env_variable": "PANEL_HOST",
+            "default_value": "",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "nullable|string|max:200",
+            "field_type": "text"
+        }
+    ]
+}
