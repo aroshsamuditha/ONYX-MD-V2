@@ -37,3 +37,13 @@ process.on('exit', () => minis.flush());
 await startClient({ db, state });
 const count = minis.startAll();
 if (count) console.log(`🤖 Mini bots: ${count}`);
+
+// In the Pterodactyl console the owner can type "check".
+if (process.env.SERVER_PORT) {
+  let busy = false;
+  process.stdin.on('data', async (d) => {
+    if (busy || String(d).trim().toLowerCase() !== 'check') return;
+    busy = true; console.log('🩺 Check කරනවා...');
+    try { const { report, selftest } = await import('./lib/selftest.js'); console.log(report(await selftest()).replace(/\*/g, '')); } catch (e) { console.error(e.message); } finally { busy = false; }
+  });
+}
