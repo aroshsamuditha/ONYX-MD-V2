@@ -715,3 +715,37 @@ test('cricket auto: button, admins only, everything told once, nothing old when 
   assert.match(lanka.matchNews({ ...list[0] }, null, lanka.remember({ ...list[0], state: 'in' }, null)), /ඉවරයි/, 'the result comes even without details');
   const u = pollSetup(); await u.say('.alerts', { from: ADMIN }); assert.ok(names(u.polls[0]).some((x) => /Cricket on/.test(x))); await u.vote(u.polls[0], names(u.polls[0])[0], { from: ADMIN }); await u.vote(u.polls[1], names(u.polls[1])[1], { from: ADMIN }); assert.equal(life.store(u.db).cricketAuto[GROUP].scope, 'world');
 });
+
+test('a song that YouTube refuses comes from SoundCloud, and errors say what is wrong', async () => {
+  const { config } = await import('../lib/config.js'); const y = await import('../lib/ytdlp.js');
+  const old = config.ytdlp; const fake = path.join(dir, 'fake-ytdlp');
+  fs.writeFileSync(fake, `#!/bin/sh
+for last; do :; done
+case "$last" in
+  ytsearch*) echo '{"entries":[{"id":"aaaaaaaaaaa","title":"Lelena (Official Video)","duration":193,"channel":"X"}]}';;
+  scsearch*) echo '{"title":"Lelena remix","uploader":"A","duration":300,"url":"https://soundcloud.com/a/remix"}'; echo '{"title":"Lelena","uploader":"B","duration":192.4,"url":"https://soundcloud.com/b/lelena"}'; echo '{"title":"Lelena preview","uploader":"C","duration":30,"url":"https://soundcloud.com/c/p"}'; echo "ERROR: [soundcloud] 1: This video is DRM protected" >&2; exit 1;;
+  *youtube*) echo "ERROR: [youtube] aaaaaaaaaaa: Sign in to confirm you're not a bot." >&2; exit 1;;
+  *b/lelena*) while [ "$1" != "-o" ]; do shift; done; echo mp3 > "$(echo "$2" | sed 's/%(ext)s/mp3/')";;
+esac
+`, { mode: 0o755 });
+  config.ytdlp = fake; y.setBlocked(false);
+  try {
+    const t = setup(); const song = buttons(await t.say('.song lelena'));
+    const start = t.sent.length; await tap(t, song[0].id, USER);
+    const list = t.sent.slice(start); assert.match(texts(list), /SoundCloud/); assert.doesNotMatch(texts(list), /❌/);
+    const picks = buttons(list); assert.equal(picks.length, 2); assert.match(picks[0].text, /3:12 Lelena/);
+    const from = t.sent.length; await tap(t, picks[0].id, USER); assert.ok(t.sent.slice(from).some((x) => x.audio));
+    assert.ok(y.youtubeBlocked());
+    const video = buttons(await t.say('.video lelena', { from: '7@lid' })); const at = t.sent.length; await tap(t, video[0].id, '7@lid');
+    assert.match(texts(t.sent.slice(at)), /YouTube එක මේ server එකට videos දෙන්නේ නෑ/);
+  } finally { config.ytdlp = old; y.setBlocked(false); }
+  assert.match(y.friendly('ERROR: [twitter] 1: No video could be found in this tweet'), /video එකක් නෑ/);
+  assert.match(y.friendly('ERROR: [Instagram] x: redirected to the login page. You have exceeded the rate-limit'), /^Instagram/);
+  assert.match(y.friendly('ERROR: [soundcloud] 1: This video is DRM protected'), /lock/);
+});
+
+test('the self-check reports each failure and never stops halfway', async () => {
+  const { report, selftest } = await import('../lib/selftest.js');
+  const jobs = await selftest({ limit: 50, tests: [['G', [['good', async () => {}], ['bad', async () => { throw new Error('boom\nsecret'); }], ['slow', () => new Promise((r) => { setTimeout(r, 500).unref?.(); })]]]] });
+  const out = report(jobs); assert.match(out, /1\/3/); assert.match(out, /✅ good/); assert.match(out, /❌ bad\n {5}boom/); assert.doesNotMatch(out, /secret/); assert.match(out, /❌ slow/);
+});
