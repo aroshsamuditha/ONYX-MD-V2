@@ -80,6 +80,8 @@ Arosh Samuditha හදපු WhatsApp bot. Node.js 20+, Baileys 7.
 
 ## Host කරන්න
 
+**VPS + panel (හොඳම):** එක command එකකින් Pterodactyl panel එකයි bot එකයි දානවා. විස්තර: [panel/README.md](panel/README.md)
+
 **Android phone (Termux):** card එකක් ඕන නෑ, YouTube block වෙන්නෙත් අඩුයි. [F-Droid එකෙන් Termux](https://f-droid.org/packages/com.termux/) දාලා:
 
 ```bash
