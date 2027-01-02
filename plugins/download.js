@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import { askButtons } from '../lib/buttons.js';
 import { cmd } from '../lib/commands.js';
+import { hasApi } from '../lib/dlapi.js';
 import { toVoice } from '../lib/media.js';
 import { UserError, getBuffer, getJson, heavy, linkFrom, mb, withTemp } from '../lib/util.js';
 import { BlockedError, download, search, searchTracks, youtubeBlocked } from '../lib/ytdlp.js';
@@ -20,21 +21,25 @@ async function findVideo(c) {
   }
   const videos = await search(c.q || c.m.quoted.text, 1);
   if (!videos.length) throw new UserError('මුකුත් හම්බවුණේ නෑ. වෙන නමකින් try කරන්න.');
-  return videos[0];
+  return { ...videos[0], query: c.q || c.m.quoted.text };
 }
 
 const info = (v, icon) => `${icon} *${v.title}*\n👤 ${v.author || '-'}\n${v.timestamp ? `⏰ ${v.timestamp}\n` : ''}🔗 ${v.url}`;
 const checkLength = (v) => { if (v.seconds > 3600) throw new UserError('පැයකට වඩා දිග ඒවා download කරන්න බෑ.'); };
 const docCaption = (c, title) => `📄 ${title}\n\n${c.config.footer}`;
 
-/** When YouTube refuses this server: the same song on SoundCloud. The person chooses, because covers and remixes are there too. */
+/** When YouTube refuses this server: the same song on SoundCloud. The same recording is sent at once; otherwise the person chooses. */
 async function fromSoundCloud(c, v, kind) {
   c.loader?.step('🔎 SoundCloud එකේ හොයනවා');
-  const clean = v.title.replace(/[([【][^)\]】]*[)\]】]|\b(official|video|audio|lyrics?|music|hd|4k|mv)\b|[|•]/gi, ' ').replace(/\s+/g, ' ').trim();
-  let tracks = await searchTracks(clean || v.title, v);
-  if (!tracks.length && c.q && !/https?:/.test(c.q)) tracks = await searchTracks(c.q, v);
-  if (!tracks.length) throw new UserError('YouTube එක මේ server එකට සින්දු දෙන්නේ නෑ. SoundCloud එකෙත් මේක නෑ. වෙන නමකින් try කරන්න.');
-  return askButtons(c, { body: `🟠 *SoundCloud*\n\nYouTube එක මේ server එකට දෙන්නේ නෑ, ඒ නිසා SoundCloud එකෙන්. ඕන එක තෝරන්න:\n🔎 ${clean || v.title}`, choices: tracks.slice(0, 6).map((t) => (
+  const clean = v.title.replace(/[([【][^)\]】]*[)\]】]|\b(official|video|audio|lyrics?|music|hd|4k|mv)\b|[|•]/gi, ' ').replace(/\s+/g, ' ').trim() || v.title;
+  const tracks = [...await searchTracks(clean, { seconds: v.seconds })];
+  if (!tracks.some((t) => t.same) && v.query && v.query.toLowerCase() !== clean.toLowerCase()) {
+    tracks.push(...(await searchTracks(v.query, { seconds: v.seconds })).filter((t) => !tracks.some((x) => x.url === t.url)));
+  }
+  const same = tracks.find((t) => t.same);
+  if (same) return getSong(same, kind)(c);
+  if (!tracks.length) throw new UserError(`YouTube එක මේ server එකට මේක දෙන්නේ නෑ, SoundCloud එකෙත් නෑ.\n▶️ ${v.url}`);
+  return askButtons(c, { body: `🟠 *${clean}*\n\nYouTube එක මේ server එකට මේක දෙන්නේ නෑ. SoundCloud එකේ තියෙන මේ නමින් එන අනිත් ඒවා:`, choices: tracks.slice(0, 6).map((t) => (
     { text: `${t.timestamp} ${t.title}`.slice(0, 70), react: '⬇️', run: sendSong(t, kind) })) });
 }
 const isYouTube = (v) => YT.some((h) => v.url.includes(h));
@@ -42,7 +47,7 @@ const isYouTube = (v) => YT.some((h) => v.url.includes(h));
 /** kind: audio, document or voice */
 function sendSong(v, kind) {
   return async (c) => {
-    if (isYouTube(v) && youtubeBlocked()) return fromSoundCloud(c, v, kind);
+    if (isYouTube(v) && youtubeBlocked() && !hasApi()) return fromSoundCloud(c, v, kind);
     try { return await getSong(v, kind)(c); } catch (e) {
       if (e instanceof BlockedError && isYouTube(v)) return fromSoundCloud(c, v, kind);
       throw e;
@@ -62,7 +67,7 @@ function getSong(v, kind) {
 function sendVideo(v, height, asDocument = false) {
   return async (c) => {
     try {
-      if (youtubeBlocked()) throw new BlockedError();
+      if (youtubeBlocked() && !hasApi()) throw new BlockedError();
       return await getVideo(v, height, asDocument)(c);
     } catch (e) {
       if (!(e instanceof BlockedError)) throw e;
